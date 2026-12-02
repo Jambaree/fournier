@@ -8,16 +8,16 @@ export default function Content({ image, headline, subline }: ACFBlock) {
       <div
         className={`w-full mx-auto flex ${hasSubline ? "pb-10" : "pb-0"} items-center justify-center flex-col`}
       >
-        <div className="w-full h-full">
+        <div className="w-full h-[150px] sm:h-[240px] overflow-hidden">
           {image ? (
             <img
               src={image.sourceUrl}
               alt={image.altText || "hero"}
-              className={`object-cover h-full w-full ${headline && headline.length !== 0 ? "mb-10" : "mb-0"}`}
+              className="block h-full w-full object-cover object-center"
             />
           ) : (
             <img
-              className={`object-fit w-full ${headline && headline.length !== 0 ? "mb-10" : "mb-0"}`}
+              className="block h-full w-full object-cover object-center"
               alt="hero"
               src="https://dummyimage.com/1620x140"
             />
