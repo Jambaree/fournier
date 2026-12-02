@@ -15,9 +15,9 @@ export default function Cards({ introduction, columns, items }: ACFBlock) {
     <div className="bg-background">
       <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:py-12">
         {introduction && (
-          <div className="mb-7 max-w-3xl text-left">
+          <div className="mb-7 max-w-4xl text-left">
             <div
-              className="[&_h2]:mb-3 [&_h2]:text-3xl [&_h2]:font-bold [&_h2]:leading-tight [&_p]:text-base [&_p]:leading-relaxed [&_p]:text-slate-600"
+              className="[&_h2]:mb-3 [&_h2]:text-balance [&_h2]:text-3xl [&_h2]:font-bold [&_h2]:leading-tight [&_h2_strong]:font-bold [&_p]:text-base [&_p]:leading-relaxed [&_p]:text-slate-600"
               dangerouslySetInnerHTML={{ __html: introduction }}
             />
           </div>
