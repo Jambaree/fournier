@@ -93,7 +93,8 @@ function getWpAuth() {
 export async function getForm(formId: number): Promise<GravityForm> {
   const res = await fetch(`${WP_URL}/wp-json/gf/v2/forms/${formId}`, {
     headers: { Authorization: getApiKeyAuth() },
-    next: { revalidate: 300 },
+    // Intake fields are being configured; always use the saved production schema.
+    next: { revalidate: formId === 6 ? 0 : 300 },
   });
 
   if (!res.ok) {
