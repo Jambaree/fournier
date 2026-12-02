@@ -21,9 +21,10 @@ type Props = {
   form: GravityForm;
   heading?: string;
   acceptingSubmissions?: boolean;
+  initialValues?: Record<string, string>;
 };
 
-export default function GravityFormClient({ form, heading, acceptingSubmissions = true }: Props) {
+export default function GravityFormClient({ form, heading, acceptingSubmissions = true, initialValues }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [confirmationMessage, setConfirmationMessage] = useState("");
   const [error, setError] = useState("");
@@ -39,7 +40,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
     setFocus,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm();
+  } = useForm({ defaultValues: initialValues });
 
   // Load reCAPTCHA v3 script
   useEffect(() => {

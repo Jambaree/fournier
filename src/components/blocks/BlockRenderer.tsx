@@ -15,7 +15,6 @@ import Content from "./Content";
 import Resources from "./Resources";
 
 const BLOCK_MAP: Record<string, React.ComponentType<ACFBlock>> = {
-  cards: Cards,
   textimage: TextImage,
   texteditor: TextEditor,
   postcards: Postcards,
@@ -33,14 +32,19 @@ const BLOCK_MAP: Record<string, React.ComponentType<ACFBlock>> = {
 type Props = {
   blocks: ACFBlock[];
   heroLayout?: "split";
+  intakeLinksEnabled?: boolean;
 };
 
-export default function BlockRenderer({ blocks, heroLayout }: Props) {
+export default function BlockRenderer({ blocks, heroLayout, intakeLinksEnabled }: Props) {
   return (
     <>
       {blocks.map((block, i) => {
         if (block.__typename === "hero") {
           return <Hero key={i} {...block} layout={heroLayout} />;
+        }
+
+        if (block.__typename === "cards") {
+          return <Cards key={i} {...block} intakeLinksEnabled={intakeLinksEnabled} />;
         }
 
         const Component = BLOCK_MAP[block.__typename];

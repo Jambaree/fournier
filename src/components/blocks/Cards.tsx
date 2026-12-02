@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { getAppraisalServiceForPath, getServiceRequestUrl } from "@/lib/appraisal-services";
 import type { ACFBlock, AcfLink } from "@/lib/wordpress";
 import Button from "./Button";
 
@@ -7,7 +9,9 @@ type CardItem = {
   link: AcfLink;
 };
 
-export default function Cards({ introduction, columns, items }: ACFBlock) {
+type Props = ACFBlock & { intakeLinksEnabled?: boolean };
+
+export default function Cards({ introduction, columns, items, intakeLinksEnabled }: Props) {
   const cardItems = items as unknown as CardItem[] | undefined;
   const cols = columns || 3;
 
@@ -32,7 +36,15 @@ export default function Cards({ introduction, columns, items }: ACFBlock) {
               )}
               {o.text && <p className="text-sm leading-6 text-slate-600">{o.text}</p>}
               {o.link && (
-                <div className="mt-auto pt-6 [&_a]:min-h-11 [&_a]:justify-center">
+                <div className="mt-auto flex flex-wrap gap-3 pt-6 [&_a]:min-h-11 [&_a]:justify-center">
+                  {intakeLinksEnabled && getAppraisalServiceForPath(o.link.url) && (
+                    <Link
+                      href={getServiceRequestUrl(getAppraisalServiceForPath(o.link.url)!.key)}
+                      className="inline-flex items-center rounded bg-sky-800 px-4 py-2 font-bold text-white"
+                    >
+                      START REQUEST
+                    </Link>
+                  )}
                   <Button {...o.link} variant="text" />
                 </div>
               )}

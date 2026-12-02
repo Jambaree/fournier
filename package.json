@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:vin": "node --experimental-strip-types --test tests/vehicle-vin.test.mjs",
-    "test:intake": "node --experimental-strip-types --test tests/intake-readiness.test.mjs"
+    "test:intake": "node --experimental-strip-types --test tests/intake-readiness.test.mjs",
+    "test:services": "node --experimental-strip-types --test tests/appraisal-services.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

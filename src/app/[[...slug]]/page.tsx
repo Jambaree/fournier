@@ -1,3 +1,5 @@
+import { isIntakeAcceptingSubmissions } from "@/lib/intake-readiness";
+import { getAppraisalServiceForPath, getServiceRequestUrl } from "@/lib/appraisal-services";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPageByUri, getAllPages, type AcfButton } from "@/lib/wordpress";
@@ -55,8 +57,18 @@ export default async function Page({ params }: Props) {
     notFound();
   }
 
+  const intakeReady = isIntakeAcceptingSubmissions(6);
+  const service = getAppraisalServiceForPath(uri);
+  const intakeUrl = service ? getServiceRequestUrl(service.key) : "/request-appraisal";
+
   // Send the legacy homepage services button to the complete service directory.
   const blocks = page.blocks?.map((block) => {
+    if (intakeReady && block.__typename === "hero" && (service || uri === "/vehicle-appraisal-services/")) {
+      return {
+        ...block,
+        buttons: [{ button: { title: "START REQUEST", url: intakeUrl, target: "" }, variant: "filled" }],
+      };
+    }
     if (uri !== "/" || block.__typename !== "postcards") return block;
 
     return {
@@ -85,6 +97,7 @@ export default async function Page({ params }: Props) {
           <BlockRenderer
             blocks={blocks}
             heroLayout={uri === "/vehicle-appraisal-services/" ? "split" : undefined}
+            intakeLinksEnabled={uri === "/vehicle-appraisal-services/" && intakeReady}
           />
         ) : (
           <section className="py-12">
