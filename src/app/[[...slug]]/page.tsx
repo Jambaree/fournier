@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getPageByUri, getAllPages } from "@/lib/wordpress";
+import { getPageByUri, getAllPages, type AcfButton } from "@/lib/wordpress";
 import BlockRenderer from "@/components/blocks/BlockRenderer";
 import YoastHead from "@/components/seo/YoastHead";
 
@@ -55,7 +55,27 @@ export default async function Page({ params }: Props) {
     notFound();
   }
 
-  const blocks = page.blocks;
+  // Send the legacy homepage services button to the complete service directory.
+  const blocks = page.blocks?.map((block) => {
+    if (uri !== "/" || block.__typename !== "postcards") return block;
+
+    return {
+      ...block,
+      items: block.items?.map((item) => ({
+        ...item,
+        buttons: (item.buttons as AcfButton[] | undefined)?.map((button) => {
+          const link = button.button;
+          const isLegacyServicesLink =
+            link.title.trim().toUpperCase() === "VEHICLE SERVICES" &&
+            ["/vehicle-write-off", "/vehicle-write-off/"].includes(link.url);
+
+          return isLegacyServicesLink
+            ? { ...button, button: { ...link, url: "/vehicle-appraisal-services/" } }
+            : button;
+        }),
+      })),
+    };
+  });
 
   return (
     <>

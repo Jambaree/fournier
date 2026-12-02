@@ -8,6 +8,7 @@ const LOGO_URL =
 
 const NAV_ITEMS = [
   { title: "WHAT WE DO", url: "/about/", children: [] },
+  { title: "APPRAISAL SERVICES", url: "/vehicle-appraisal-services/", children: [] },
   { title: "REVIEWS", url: "/reviews/", children: [] },
   {
     title: "RESOURCES",
