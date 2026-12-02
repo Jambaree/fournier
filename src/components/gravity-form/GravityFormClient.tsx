@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { Fragment, useState, useRef, useEffect, useCallback } from "react";
+import VehicleVinLookup from "./VehicleVinLookup";
+import { getVehicleFieldMap } from "@/lib/vehicle-form-fields";
 import { useForm } from "react-hook-form";
 import type { GravityForm, GravityFormField } from "@/lib/gravity-forms";
 
@@ -30,6 +32,10 @@ export default function GravityFormClient({ form, heading }: Props) {
 
   const {
     register,
+    control,
+    getValues,
+    setValue,
+    setFocus,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm();
@@ -140,6 +146,8 @@ export default function GravityFormClient({ form, heading }: Props) {
     );
   }
 
+  const vehicleFields = getVehicleFieldMap(form.id, form.fields);
+
   const visibleFields = form.fields.filter(
     (f) => f.visibility !== "hidden" && f.type !== "hidden" && f.type !== "captcha"
   );
@@ -156,15 +164,26 @@ export default function GravityFormClient({ form, heading }: Props) {
           const clientError = errors[name]?.message as string;
           const serverError = serverErrors[name];
           return (
-            <FormField
-              key={field.id}
-              field={field}
-              register={register}
-              error={clientError || serverError}
-              errors={errors}
-              serverErrors={serverErrors}
-              fileInputsRef={fileInputsRef}
-            />
+            <Fragment key={field.id}>
+              <FormField
+                field={field}
+                register={register}
+                error={clientError || serverError}
+                errors={errors}
+                serverErrors={serverErrors}
+                fileInputsRef={fileInputsRef}
+              />
+              {vehicleFields?.vin === name && (
+                <VehicleVinLookup
+                  fields={vehicleFields}
+                  control={control}
+                  getValues={getValues}
+                  setValue={setValue}
+                  setFocus={setFocus}
+                  disabled={isSubmitting}
+                />
+              )}
+            </Fragment>
           );
         })}
 
