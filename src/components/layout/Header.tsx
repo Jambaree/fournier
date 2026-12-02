@@ -7,7 +7,7 @@ const LOGO_URL =
   "https://fournierwp.wpenginepowered.com/wp-content/uploads/2023/07/Screen-Shot-2021-06-24-at-11.00.10-AM.png";
 
 const NAV_ITEMS = [
-  { title: "WHAT WE DO", url: "/about/", children: [] },
+  { title: "ABOUT US", url: "/about/", children: [] },
   { title: "APPRAISAL SERVICES", url: "/vehicle-appraisal-services/", children: [] },
   { title: "REVIEWS", url: "/reviews/", children: [] },
   {
