@@ -82,7 +82,10 @@ export default async function Page({ params }: Props) {
       {page.seo?.schema?.raw && <YoastHead schema={page.seo.schema.raw} />}
       <main>
         {blocks && blocks.length > 0 ? (
-          <BlockRenderer blocks={blocks} />
+          <BlockRenderer
+            blocks={blocks}
+            heroLayout={uri === "/vehicle-appraisal-services/" ? "split" : undefined}
+          />
         ) : (
           <section className="py-12">
             <div className="container mx-auto max-w-4xl px-5">

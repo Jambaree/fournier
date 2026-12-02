@@ -15,7 +15,6 @@ import Content from "./Content";
 import Resources from "./Resources";
 
 const BLOCK_MAP: Record<string, React.ComponentType<ACFBlock>> = {
-  hero: Hero,
   cards: Cards,
   textimage: TextImage,
   texteditor: TextEditor,
@@ -33,12 +32,17 @@ const BLOCK_MAP: Record<string, React.ComponentType<ACFBlock>> = {
 
 type Props = {
   blocks: ACFBlock[];
+  heroLayout?: "split";
 };
 
-export default function BlockRenderer({ blocks }: Props) {
+export default function BlockRenderer({ blocks, heroLayout }: Props) {
   return (
     <>
       {blocks.map((block, i) => {
+        if (block.__typename === "hero") {
+          return <Hero key={i} {...block} layout={heroLayout} />;
+        }
+
         const Component = BLOCK_MAP[block.__typename];
 
         if (!Component) {
