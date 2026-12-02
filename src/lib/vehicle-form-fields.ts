@@ -9,9 +9,9 @@ export type VehicleFieldMap = {
 };
 
 const LABELS = {
-  vin: ["vin", "vin serial number", "vehicle identification number", "vin number"],
+  vin: ["vin", "vin serial number", "vehicle identification number", "vehicle identification number vin", "vin number"],
   year: ["vehicle year", "year", "model year"],
-  make: ["make", "vehicle make"],
+  make: ["make", "vehicle make", "make manufacturer"],
   model: ["model", "vehicle model"],
   trim: ["trim", "trim version", "trim level", "vehicle trim"],
 };

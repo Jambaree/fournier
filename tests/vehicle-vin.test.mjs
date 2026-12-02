@@ -70,3 +70,8 @@ test('field IDs may differ and explicit field markers are supported',()=>{
  const renamed=fields.map((f,i)=>({...f,id:i+20,label:'Custom '+i,cssClass:['vehicle-vin','vehicle-year','vehicle-make','vehicle-model','vehicle-trim'][i]}));
  assert.deepEqual(getVehicleFieldMap(6,renamed),{vin:'input_20',year:'input_21',make:'input_22',model:'input_23',trim:'input_24'});
 });
+
+test('the owner’s saved intake labels map to the same editable vehicle fields',()=>{
+ const saved=['Vehicle Identification Number (VIN)','Year','Make - Manufacturer','Vehicle Model','Trim'].map((label,i)=>({id:i+6,label,type:'text'}));
+ assert.deepEqual(getVehicleFieldMap(6,saved),{vin:'input_6',year:'input_7',make:'input_8',model:'input_9',trim:'input_10'});
+});
