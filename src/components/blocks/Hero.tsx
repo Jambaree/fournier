@@ -13,15 +13,15 @@ export default function Hero({ image, headline, subline, buttons, alignment, bgc
   return (
     <section className={`${bgClass} text-primary-contrast body-font pb-16`}>
       <div className="w-full mx-auto flex items-center justify-center flex-col">
-        <div className="w-full h-full mb-[10px] sm:mb-[30px]">
+        <div className="w-full h-[150px] sm:h-[240px] overflow-hidden mb-[10px] sm:mb-[30px]">
           {image ? (
             <img
               src={image.sourceUrl}
               alt={image.altText || "hero"}
-              className="object-cover h-full w-full mb-10"
+              className="block h-full w-full object-cover object-center"
             />
           ) : (
-            <img className="object-fit w-full mb-10" alt="hero" src="https://dummyimage.com/1620x550" />
+            <img className="block h-full w-full object-cover object-center" alt="hero" src="https://dummyimage.com/1620x550" />
           )}
         </div>
         <div className={`${alignment === "Center" ? "text-center" : "text-start"} lg:w-2/3 w-5/6`}>
