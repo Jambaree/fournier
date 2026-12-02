@@ -20,9 +20,10 @@ const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 type Props = {
   form: GravityForm;
   heading?: string;
+  acceptingSubmissions?: boolean;
 };
 
-export default function GravityFormClient({ form, heading }: Props) {
+export default function GravityFormClient({ form, heading, acceptingSubmissions = true }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [confirmationMessage, setConfirmationMessage] = useState("");
   const [error, setError] = useState("");
@@ -73,6 +74,10 @@ export default function GravityFormClient({ form, heading }: Props) {
   const onSubmit = async (data: Record<string, string>) => {
     setError("");
     setServerErrors({});
+    if (!acceptingSubmissions) {
+      setError("This intake is a preview and is not accepting submissions yet.");
+      return;
+    }
 
     try {
       // Get reCAPTCHA token
@@ -158,6 +163,12 @@ export default function GravityFormClient({ form, heading }: Props) {
         <h2 className="mb-6 text-2xl font-bold text-gray-900">{heading}</h2>
       )}
 
+      {!acceptingSubmissions && (
+        <p role="status" className="mb-6 rounded border border-slate-300 bg-slate-50 p-4 text-sm leading-6">
+          Intake preview: submissions and document uploads are not enabled yet.
+          For a current enquiry, please <a href="/contact" className="underline">contact us</a>.
+        </p>
+      )}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {visibleFields.map((field) => {
           const name = `input_${field.id}`;
@@ -172,6 +183,7 @@ export default function GravityFormClient({ form, heading }: Props) {
                 errors={errors}
                 serverErrors={serverErrors}
                 fileInputsRef={fileInputsRef}
+                uploadsEnabled={acceptingSubmissions}
               />
               {vehicleFields?.vin === name && (
                 <VehicleVinLookup
@@ -191,7 +203,7 @@ export default function GravityFormClient({ form, heading }: Props) {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !acceptingSubmissions}
           className="text-primary-contrast bg-primary border-0 py-2 px-6 focus:outline-none hover:opacity-80 rounded text-lg disabled:opacity-50"
         >
           {isSubmitting ? "Submitting..." : form.button?.text || "Submit"}
@@ -212,6 +224,7 @@ function FormField({
   errors,
   serverErrors,
   fileInputsRef,
+  uploadsEnabled,
 }: {
   field: GravityFormField;
   register: ReturnType<typeof useForm>["register"];
@@ -219,6 +232,7 @@ function FormField({
   errors: ReturnType<typeof useForm>["formState"]["errors"];
   serverErrors: Record<string, string>;
   fileInputsRef: React.RefObject<Map<string, FileList | null>>;
+  uploadsEnabled: boolean;
 }) {
   const name = `input_${field.id}`;
   const validation = field.isRequired ? { required: `${field.label} is required` } : {};
@@ -267,10 +281,11 @@ function FormField({
           <div className="relative w-full border border-[#e5efef] bg-transparent">
             <input
               type="file"
+              disabled={!uploadsEnabled}
               accept={accept}
               multiple={multiple}
               onChange={(e) => {
-                fileInputsRef.current?.set(fieldName, e.target.files);
+                fileInputsRef.current?.set(multiple ? `${fieldName}[]` : fieldName, e.target.files);
               }}
               className="w-full px-5 py-4 text-base file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-contrast hover:file:opacity-80 cursor-pointer"
             />
@@ -574,6 +589,7 @@ function FormField({
           <div className="relative w-full border border-[#e5efef] bg-transparent">
             <input
               type="file"
+              disabled={!uploadsEnabled}
               accept={accept}
               onChange={(e) => {
                 fileInputsRef.current?.set(fieldName, e.target.files);

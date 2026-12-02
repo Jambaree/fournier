@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isIntakeAcceptingSubmissions } from "@/lib/intake-readiness";
 import { submitFormEntry, submitFormWithFiles } from "@/lib/gravity-forms";
 
 const RECAPTCHA_SECRET = process.env.RECAPTCHA_SECRET_KEY || "";
@@ -40,6 +41,13 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ is_valid: false, message: "Missing form ID" }, { status: 400 });
       }
 
+      if (!isIntakeAcceptingSubmissions(Number(formId))) {
+        return NextResponse.json(
+          { is_valid: false, message: "This intake is not accepting submissions yet. Please use the contact page." },
+          { status: 503, headers: { "Cache-Control": "private, no-store" } }
+        );
+      }
+
       // Verify reCAPTCHA (required)
       if (!recaptchaToken || !(await verifyRecaptcha(recaptchaToken))) {
         return NextResponse.json({ is_valid: false, message: "reCAPTCHA verification failed. Please try again." }, { status: 403 });
@@ -61,6 +69,13 @@ export async function POST(request: NextRequest) {
 
       if (!formId || !data) {
         return NextResponse.json({ is_valid: false, message: "Missing form data" }, { status: 400 });
+      }
+
+      if (!isIntakeAcceptingSubmissions(Number(formId))) {
+        return NextResponse.json(
+          { is_valid: false, message: "This intake is not accepting submissions yet. Please use the contact page." },
+          { status: 503, headers: { "Cache-Control": "private, no-store" } }
+        );
       }
 
       // Verify reCAPTCHA (required)
