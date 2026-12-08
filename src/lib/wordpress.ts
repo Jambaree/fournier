@@ -274,7 +274,7 @@ async function transformPage(raw: Record<string, unknown>, uri: string): Promise
   if (yoast) {
     seo = {
       title: (yoast.title as string) || title,
-      metaDesc: (yoast.og_description as string) || "",
+      metaDesc: (yoast.description as string) || (yoast.og_description as string) || "",
       canonical: (yoast.canonical as string) || "",
       opengraphTitle: (yoast.og_title as string) || "",
       opengraphDescription: (yoast.og_description as string) || "",
@@ -298,13 +298,13 @@ async function transformPage(raw: Record<string, unknown>, uri: string): Promise
   };
 }
 
-export async function getAllPages(): Promise<{ uri: string }[]> {
-  const allPages: { uri: string }[] = [];
+export async function getAllPages(): Promise<{ uri: string; modified?: string }[]> {
+  const allPages: { uri: string; modified?: string }[] = [];
   let page = 1;
 
   while (true) {
     const res = await fetch(
-      `${WP_API}/pages?per_page=100&page=${page}&_fields=id,link`,
+      `${WP_API}/pages?per_page=100&page=${page}&_fields=id,link,modified_gmt`,
       { next: { revalidate: 60 } }
     );
 
@@ -323,7 +323,7 @@ export async function getAllPages(): Promise<{ uri: string }[]> {
       if (url.hostname === wpUrl.hostname) {
         uri = url.pathname;
       }
-      allPages.push({ uri });
+      allPages.push({ uri, ...(p.modified_gmt ? { modified: `${p.modified_gmt}Z` } : {}) });
     }
 
     // Check if there are more pages

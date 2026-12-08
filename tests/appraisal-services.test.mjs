@@ -13,6 +13,12 @@ test('invalid service parameters and other forms cannot inject field values',()=
 test('a missing backend choice is not invented in the browser',()=>{
  assert.equal(getInitialIntakeValues({id:6,fields:[{id:1,type:'select',choices:[]}]},'other'),undefined);
 });
+test('total-loss enquiries preselect the existing production form choice without enabling unfinished intake',()=>{
+ const enquiry={id:8,fields:[{id:1,type:'select',choices:[{text:'ICBC Total Loss Offer Review',value:'existing-total-loss-choice'}]}]};
+ assert.deepEqual(getInitialIntakeValues(enquiry,'total-loss'),{input_1:'existing-total-loss-choice'});
+ assert.equal(getInitialIntakeValues(enquiry,'pst'),undefined);
+ assert.equal(getInitialIntakeValues({...enquiry,fields:[]},'total-loss'),undefined);
+});
 test('only public service-page links map to request routes',()=>{
  for(const s of APPRAISAL_SERVICES.filter(s=>s.path)){
   assert.equal(getAppraisalServiceForPath(s.path+'/').key,s.key);

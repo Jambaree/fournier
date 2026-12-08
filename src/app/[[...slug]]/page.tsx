@@ -5,6 +5,10 @@ import type { Metadata } from "next";
 import { getPageByUri, getAllPages, type AcfButton } from "@/lib/wordpress";
 import BlockRenderer from "@/components/blocks/BlockRenderer";
 import YoastHead from "@/components/seo/YoastHead";
+import TotalLossPage from "@/components/total-loss/TotalLossPage";
+import GravityFormBlock from "@/components/gravity-form/GravityFormBlock";
+import { prioritizeTotalLossOnHomepage } from "@/lib/home-service-priority";
+import { isMarketingPage, publicPageUrl, TOTAL_LOSS_SEO } from "@/lib/public-seo";
 
 type Props = {
   params: Promise<{ slug?: string[] }>;
@@ -26,14 +30,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return {};
 
   const seo = page.seo;
+  const isTotalLoss = uri === "/vehicle-write-off/";
+  const title = isTotalLoss ? TOTAL_LOSS_SEO.title : seo?.title || page.title;
+  const description = isTotalLoss ? TOTAL_LOSS_SEO.description : seo?.metaDesc || undefined;
+  const canonical = publicPageUrl(uri);
 
   return {
-    title: seo?.title || page.title,
-    description: seo?.metaDesc || undefined,
-    ...(seo?.canonical && { alternates: { canonical: seo.canonical } }),
+    title,
+    description,
+    alternates: { canonical },
+    ...(!isMarketingPage(uri) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
-      title: seo?.opengraphTitle || seo?.title || page.title,
-      description: seo?.opengraphDescription || seo?.metaDesc || undefined,
+      title: isTotalLoss ? title : seo?.opengraphTitle || title,
+      description: isTotalLoss ? description : seo?.opengraphDescription || description,
+      url: canonical,
       siteName: seo?.opengraphSiteName || "Fournier Auto Group",
       type: (seo?.opengraphType as "website" | "article") || "website",
       ...(seo?.opengraphImage?.sourceUrl && {
@@ -42,8 +52,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: seo?.opengraphTitle || seo?.title || page.title,
-      description: seo?.opengraphDescription || seo?.metaDesc || undefined,
+      title: isTotalLoss ? title : seo?.opengraphTitle || title,
+      description: isTotalLoss ? description : seo?.opengraphDescription || description,
     },
   };
 }
@@ -57,12 +67,49 @@ export default async function Page({ params }: Props) {
     notFound();
   }
 
+  if (uri === "/vehicle-write-off/") {
+    // Reuse the form assigned in WordPress. Never substitute the unfinished upload intake (6).
+    const formId = page.blocks?.find((block) => block.__typename === "form" && block.formid && block.formid !== 6)?.formid;
+    const canonical = publicPageUrl(uri);
+    const schema = {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: TOTAL_LOSS_SEO.title, description: TOTAL_LOSS_SEO.description },
+        { "@type": "Service", "@id": `${canonical}#service`, name: "ICBC total-loss appraisal and offer review", url: canonical, serviceType: "Independent vehicle appraisal", areaServed: { "@type": "AdministrativeArea", name: "British Columbia" }, provider: { "@type": "Organization", name: "Fournier Auto Group", url: publicPageUrl("/") } },
+        { "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: publicPageUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Appraisal services", item: publicPageUrl("/vehicle-appraisal-services") },
+          { "@type": "ListItem", position: 3, name: "ICBC total-loss appraisal", item: canonical },
+        ] },
+      ],
+    };
+    return <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+      <TotalLossPage enquiryForm={formId
+        ? <GravityFormBlock formId={formId} compact selectedService="total-loss" />
+        : <p className="leading-7">Please <a className="font-bold text-sky-800 underline" href="/contact">contact us about your ICBC offer</a> or call <a className="font-bold text-sky-800 underline" href="tel:+17789082804">778-908-2804</a>.</p>} />
+    </>;
+  }
+
   const intakeReady = isIntakeAcceptingSubmissions(6);
   const service = getAppraisalServiceForPath(uri);
   const intakeUrl = service ? getServiceRequestUrl(service.key) : "/request-appraisal";
 
   // Send the legacy homepage services button to the complete service directory.
   const blocks = page.blocks?.map((block) => {
+    if (uri === "/vehicle-appraisal-services/" && block.__typename === "cards") {
+      const isLoss = (item: Record<string, unknown>) => {
+        const link = item.link as { url?: string } | undefined;
+        return link?.url ? getAppraisalServiceForPath(link.url)?.key === "total-loss" : false;
+      };
+      return { ...block, items: block.items ? [...block.items.filter(isLoss), ...block.items.filter((item) => !isLoss(item))] : block.items };
+    }
+    if (uri === "/" && block.__typename === "texteditor") {
+      return { ...block, flex: block.flex?.map((part) => {
+        const text = (part as Record<string, unknown>).text;
+        return { ...part, ...(typeof text === "string" ? { text: prioritizeTotalLossOnHomepage(text) } : {}) };
+      }) };
+    }
     if (intakeReady && block.__typename === "hero" && (service || uri === "/vehicle-appraisal-services/")) {
       return {
         ...block,
@@ -106,7 +153,7 @@ export default async function Page({ params }: Props) {
               {page.content && (
                 <div
                   className="prose prose-lg max-w-none"
-                  dangerouslySetInnerHTML={{ __html: page.content }}
+                  dangerouslySetInnerHTML={{ __html: uri === "/" ? prioritizeTotalLossOnHomepage(page.content) : page.content }}
                 />
               )}
             </div>

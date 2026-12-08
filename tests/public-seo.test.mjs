@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { publicPageUrl, buildMarketingSitemap } from '../src/lib/public-seo.ts';
+import { prioritizeTotalLossOnHomepage } from '../src/lib/home-service-priority.ts';
+
+test('canonical URLs point to the public host with the production slash convention',()=>{
+ assert.equal(publicPageUrl('/'), 'https://www.rfautogroup.com/');
+ assert.equal(publicPageUrl('/vehicle-write-off/'), 'https://www.rfautogroup.com/vehicle-write-off');
+ assert.equal(publicPageUrl('https://fournierwp.wpenginepowered.com/vehicle-write-off/?test=1#request'), 'https://www.rfautogroup.com/vehicle-write-off');
+});
+
+test('sitemap keeps final addresses, deduplicates variants and never invents modification dates',()=>{
+ const entries=buildMarketingSitemap([
+  {uri:'/',modified:'2026-12-01T10:00:00Z'},
+  {uri:'/vehicle-write-off/',modified:'2026-12-01T10:00:00Z'},
+  {uri:'/vehicle-write-off',modified:'2026-12-03T10:00:00Z'},
+  {uri:'/faq/',modified:'invalid'},
+  {uri:'/footer/'},{uri:'/test-form/6'},{uri:'/request-appraisal'},{uri:'/portal-preview'}
+ ]);
+ assert.deepEqual(entries,[
+  {url:'https://www.rfautogroup.com/',lastModified:'2026-12-01T10:00:00Z'},
+  {url:'https://www.rfautogroup.com/vehicle-write-off',lastModified:'2026-12-03T10:00:00Z'},
+  {url:'https://www.rfautogroup.com/faq'}
+ ]);
+});
+
+test('homepage promotion preserves the rebuilt hero, artwork and secondary services',()=>{
+ const html='<style>existing brand</style><section id="fag-home-hero"><h1>Independent Vehicle Appraisals</h1><p><strong>Remote appraisals are available across North America.</strong><br>Need a B.C. used-car tax appraisal or a second opinion on an ICBC write-off offer? Start here.</p><div class="fag-hero-actions"><a href="/vehicle-valuations/pst-vehicle-appraisals">Used-Car Tax Appraisal (FIN 320)</a><a href="/vehicle-write-off">ICBC Total Loss Offer Review</a></div><img src="existing-artwork.webp"></section><section>Other services and reviews</section>';
+ const result=prioritizeTotalLossOnHomepage(html);
+ assert.ok(result.indexOf('href="/vehicle-write-off"')<result.indexOf('href="/vehicle-valuations/pst-vehicle-appraisals"'));
+ assert.ok(result.includes('ICBC write-off offer lower than you expected?'));
+ assert.ok(result.includes('<img src="existing-artwork.webp">'));
+ assert.ok(result.endsWith('<section>Other services and reviews</section>'));
+ assert.equal(prioritizeTotalLossOnHomepage(result),result);
+ assert.equal(prioritizeTotalLossOnHomepage('<section>Unrelated CMS content</section>'),'<section>Unrelated CMS content</section>');
+});

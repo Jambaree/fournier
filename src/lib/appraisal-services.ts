@@ -30,11 +30,12 @@ export function getServiceRequestUrl(key: AppraisalServiceKey): string {
 }
 
 export function getInitialIntakeValues(form: GravityForm, serviceKey: unknown): Record<string, string> | undefined {
-  if (form.id !== 6) return undefined;
+  if (form.id !== 6 && !(form.id === 8 && serviceKey === "total-loss")) return undefined;
   const service = getAppraisalService(serviceKey);
   const field = form.fields.find((field) => field.id === 1 && field.type === "select");
   if (!service || !field) return undefined;
   const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const choice = field.choices?.find((choice) => normalize(choice.text) === normalize(service.label));
+  const choice = field.choices?.find((choice) => normalize(choice.text) === normalize(service.label)
+    || (form.id === 8 && serviceKey === "total-loss" && normalize(choice.text) === "icbc total loss offer review"));
   return choice ? { [`input_${field.id}`]: choice.value } : undefined;
 }
