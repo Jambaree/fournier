@@ -65,14 +65,14 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
           <h2 id="options-title" className="text-3xl font-bold leading-tight text-slate-950">Choose the level of review your file needs</h2>
           <p className="mt-4 max-w-3xl leading-7">You do not need to start with a formal report. Tell us where you are in the process so we can discuss the appropriate scope before paid work begins.</p>
           <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-3">
-            {levels.map((level) => <article key={level.title} className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 sm:p-7">
+            {levels.map((level) => <a key={level.title} href="#request-write-off-review" aria-label={`Request ${level.title.toLowerCase()} (${level.price} plus tax)`} className="group flex flex-col rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-sky-700 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700 sm:p-7">
               <h3 className="text-xl font-bold leading-snug text-slate-950 lg:min-h-14">{level.title}</h3>
               <p className="mt-4 text-3xl font-bold text-slate-950">{level.price}<span className="ml-2 text-sm font-normal text-slate-600">plus tax</span></p>
               <p className="mt-4 leading-7 text-slate-600">{level.detail}</p>
               <ul className="my-5 list-disc space-y-3 pl-5 leading-7 marker:text-sky-700">{level.included.map((line) => <li key={line}>{line}</li>)}</ul>
               <p className="mb-6 text-sm leading-6 text-slate-600">{level.note}</p>
-              <a href="#request-write-off-review" className={`${actionClass} mt-auto border border-slate-300 text-slate-900 hover:bg-sky-50`} aria-label={`Ask about ${level.title.toLowerCase()}`}>Ask about this option</a>
-            </article>)}
+              <span aria-hidden="true" className="mt-auto self-end text-xl font-bold text-sky-800">→</span>
+            </a>)}
           </div>
           <p className="mt-6 max-w-4xl leading-7"><strong>Your earlier payment counts toward an upgrade on the same file.</strong> Moving from the $150 file review to the $250 written opinion costs $100 more, plus tax.</p>
         </div>
