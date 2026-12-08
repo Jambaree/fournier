@@ -13,24 +13,25 @@
     "test:seo": "node --experimental-strip-types --test tests/public-seo.test.mjs"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.2.2",
     "@tailwindcss/typography": "^0.5.19",
-    "graphql": "^16.13.1",
-    "graphql-request": "^7.4.0",
-    "next": "16.1.6",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "react-hook-form": "^7.71.2",
-    "zod": "^4.3.6"
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.71.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "6.1.5"
+    }
   }
 }
