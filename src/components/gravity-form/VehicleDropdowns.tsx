@@ -20,7 +20,7 @@ export default function VehicleDropdowns({ fields, control, listId }: { fields: 
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    fetch("/api/vehicles/options?kind=makes", { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]) })
+    fetch("/api/vehicles/options?kind=makes", { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]) })
       .then(async (response) => { if (!response.ok) throw new Error(); return response.json(); })
       .then((data) => { if (controller.signal.aborted) return; setMakes(data.makes || []); setMessage(data.makes?.length ? "Vehicle suggestions are ready. Choose a year and make below, then a model. You can always type your own details." : "No makes were returned. You can type your vehicle details manually."); })
       .catch(() => { if (!controller.signal.aborted) setMessage("Vehicle lists are unavailable. You can still type all details manually."); })
@@ -33,7 +33,7 @@ export default function VehicleDropdowns({ fields, control, listId }: { fields: 
     const controller = new AbortController();
     const timer = setTimeout(() => {
       const params = new URLSearchParams({ kind: "models", makeId: String(selectedMake.id), ...(year ? { year } : {}) });
-      fetch(`/api/vehicles/options?${params}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]) })
+      fetch(`/api/vehicles/options?${params}`, { cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]) })
         .then(async (response) => { if (!response.ok) throw new Error(); return response.json(); })
         .then((data) => { if (controller.signal.aborted) return; setModelList({ key: modelKey, models: data.models || [] }); setMessage(!data.models?.length ? "No matching models were returned. Type your model and trim manually." : year && +year > 1995 ? "Model suggestions updated for this make and year. Keep or edit any details you have entered." : "Model suggestions cover all years for this make. Confirm the model and trim for your vehicle."); })
         .catch(() => { if (!controller.signal.aborted) setMessage("Model suggestions are unavailable. Keep typing your vehicle details manually."); });
