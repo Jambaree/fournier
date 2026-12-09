@@ -25,12 +25,12 @@ export default async function GravityFormBlock({ formId, heading, compact, selec
   const initialValues = getInitialIntakeValues(form, selectedService);
 
   if (compact) {
-    return <GravityFormClient key={selectedService || "unselected"} form={form} heading={heading} acceptingSubmissions={acceptingSubmissions} initialValues={initialValues} />;
+    return <GravityFormClient key={selectedService || "unselected"} form={form} heading={heading} acceptingSubmissions={acceptingSubmissions} initialValues={initialValues} totalLossEnquiry={form.id === 8 && selectedService === "total-loss"} />;
   }
 
   return (
     <div className="w-full">
-      <GravityFormClient key={selectedService || "unselected"} form={form} heading={heading} acceptingSubmissions={acceptingSubmissions} initialValues={initialValues} />
+      <GravityFormClient key={selectedService || "unselected"} form={form} heading={heading} acceptingSubmissions={acceptingSubmissions} initialValues={initialValues} totalLossEnquiry={form.id === 8 && selectedService === "total-loss"} />
     </div>
   );
 }

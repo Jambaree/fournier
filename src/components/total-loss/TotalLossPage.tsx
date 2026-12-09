@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 const benefits = [
@@ -17,7 +18,7 @@ const faqs = [
   { question: "Can you guarantee a higher settlement?", answer: <>No. An independent review may support the current offer or identify evidence for a different value. Our role is to provide an evidence-based opinion, not promise a particular settlement.</> },
   { question: "Do I need a formal report straight away?", answer: <>Not necessarily. A file review can help you decide whether a written opinion or formal report is appropriate. If you upgrade on the same file, what you have already paid is credited toward the next level.</> },
   { question: "How does the ICBC valuation dispute process work?", answer: <>ICBC says to begin with your claims representative, then request a manager review if you remain dissatisfied. Unresolved valuation disputes can proceed through vehicle damage arbitration. <a href="https://icbc.com/claims/disputes-appeals/Vehicle-valuation-disputes" className="font-semibold underline underline-offset-4">Read ICBC’s current process</a>.</> },
-  { question: "Is this the same as diminished value after repairs?", answer: <>No. A total-loss appraisal considers the value of a vehicle that has been written off. A <a href="/accelerated-depreciation" className="font-semibold underline underline-offset-4">diminished-value assessment</a> concerns loss in market value after a vehicle has been repaired.</> },
+  { question: "Is this the same as diminished value after repairs?", answer: <>No. A total-loss appraisal considers the value of a vehicle that has been written off. A <Link href="/accelerated-depreciation" className="font-semibold underline underline-offset-4">diminished-value assessment</Link> concerns loss in market value after a vehicle has been repaired.</> },
 ];
 
 const actionClass = "inline-flex min-h-12 items-center justify-center rounded-md px-5 py-3 text-base font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700";
@@ -65,7 +66,7 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
           <h2 id="options-title" className="text-3xl font-bold leading-tight text-slate-950">Choose the level of review your file needs</h2>
           <p className="mt-4 max-w-3xl leading-7">You do not need to start with a formal report. Tell us where you are in the process so we can discuss the appropriate scope before paid work begins.</p>
           <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-3">
-            {levels.map((level) => <a key={level.title} href="#request-write-off-review" aria-label={`Request ${level.title.toLowerCase()} (${level.price} plus tax)`} className="group flex flex-col rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-sky-700 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700 sm:p-7">
+            {levels.map((level) => <a key={level.title} href="#request-write-off-review" data-review-preference={level.title} aria-label={`Request ${level.title.toLowerCase()} (${level.price} plus tax)`} className="group flex flex-col rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-sky-700 hover:bg-sky-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700 sm:p-7">
               <h3 className="text-xl font-bold leading-snug text-slate-950 lg:min-h-14">{level.title}</h3>
               <p className="mt-4 text-3xl font-bold text-slate-950">{level.price}<span className="ml-2 text-sm font-normal text-slate-600">plus tax</span></p>
               <p className="mt-4 leading-7 text-slate-600">{level.detail}</p>
@@ -86,7 +87,7 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
             <li><strong>Agree the scope and fee.</strong> We discuss the level of review and how to provide supporting records. You receive an invoice before paid appraisal work begins.</li>
             <li><strong>Receive the review you selected.</strong> We explain our findings or prepare the written opinion or formal report included in your agreed service.</li>
           </ol>
-          <a href="/reviews" className="mt-6 inline-flex min-h-11 items-center font-bold text-sky-800 underline underline-offset-4">Read customer reviews</a>
+          <Link href="/reviews" className="mt-6 inline-flex min-h-11 items-center font-bold text-sky-800 underline underline-offset-4">Read customer reviews</Link>
         </div>
         <aside className="rounded-xl bg-sky-50 p-6 sm:p-8" aria-labelledby="prepare-title">
           <h2 id="prepare-title" className="text-2xl font-bold text-slate-950">Have these ready for the review</h2>

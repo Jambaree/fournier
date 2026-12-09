@@ -16,6 +16,10 @@ type Props = {
 
 export default function VehicleVinLookup({ fields, control, getValues, setValue, setFocus, disabled }: Props) {
   const vin = normalizeVin(useWatch({ control, name: fields.vin, defaultValue: "" }));
+  return <VinLookupSession key={vin} fields={fields} control={control} getValues={getValues} setValue={setValue} setFocus={setFocus} disabled={disabled} vin={vin} />;
+}
+
+function VinLookupSession({ fields, getValues, setValue, setFocus, disabled, vin }: Props & { vin: string }) {
   const [result, setResult] = useState<VinLookupResult | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,18 +27,10 @@ export default function VehicleVinLookup({ fields, control, getValues, setValue,
   const version = useRef(0);
   const controller = useRef<AbortController | null>(null);
 
-  useEffect(() => {
+  useEffect(() => () => {
     version.current += 1;
     controller.current?.abort();
-    setResult(null);
-    setMessage("");
-    setBusy(false);
-    setApplied(false);
-    return () => {
-      version.current += 1;
-      controller.current?.abort();
-    };
-  }, [vin]);
+  }, []);
 
   async function lookup() {
     if (!isLookupVin(vin)) {
@@ -53,7 +49,7 @@ export default function VehicleVinLookup({ fields, control, getValues, setValue,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ vin, modelYear: getValues(fields.year) || undefined }),
-        signal: controller.current.signal,
+        signal: AbortSignal.any([controller.current.signal, AbortSignal.timeout(12000)]),
       });
       const data = await response.json();
       if (current !== version.current) return;
@@ -89,14 +85,14 @@ export default function VehicleVinLookup({ fields, control, getValues, setValue,
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-slate-800" aria-label="Vehicle VIN lookup" aria-busy={busy}>
       <p className="font-bold">Find vehicle details from the VIN</p>
       <p className="mt-2 text-sm leading-6">
-        Optional: lookup sends your VIN and any entered year to NHTSA in the United States.
-        You can enter all vehicle details manually instead.
+        Lookup shares your VIN and any entered year with NHTSA in the U.S.
+        You can type the details below instead.
       </p>
       <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" onClick={lookup} disabled={busy || disabled} className="rounded bg-sky-800 px-4 py-3 font-bold text-white disabled:opacity-50">
+        <button type="button" onClick={lookup} disabled={busy || disabled} className="min-h-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 rounded bg-sky-800 px-4 py-3 font-bold text-white disabled:opacity-50">
           {busy ? "Looking up vehicle…" : "Look up vehicle"}
         </button>
-        <button type="button" disabled={disabled} onClick={() => setFocus(fields.year)} className="rounded border border-slate-400 px-4 py-3 font-semibold">
+        <button type="button" disabled={disabled} onClick={() => setFocus(fields.year)} className="min-h-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 rounded border border-slate-400 px-4 py-3 font-semibold">
           Enter manually
         </button>
       </div>
@@ -110,7 +106,7 @@ export default function VehicleVinLookup({ fields, control, getValues, setValue,
             <dt>Trim</dt><dd>{result.vehicle.trim || "Not supplied — enter manually"}</dd>
           </dl>
           <p className="mt-3 text-sm leading-6">Applying replaces existing year, make, model and available trim values. You can edit them afterward.</p>
-          <button type="button" disabled={applied || disabled} onClick={applyDetails} className="mt-3 rounded border border-primary px-4 py-3 font-semibold disabled:opacity-50">
+          <button type="button" disabled={applied || disabled} onClick={applyDetails} className="min-h-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 mt-3 rounded border border-primary px-4 py-3 font-semibold disabled:opacity-50">
             {applied ? "Details applied" : "Apply vehicle details"}
           </button>
         </div>

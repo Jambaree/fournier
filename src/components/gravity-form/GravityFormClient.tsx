@@ -1,9 +1,11 @@
 "use client";
 
-import { Fragment, useState, useRef, useEffect, useCallback } from "react";
+import { Fragment, useState, useRef, useEffect, useCallback, useId } from "react";
+import Link from "next/link";
 import VehicleVinLookup from "./VehicleVinLookup";
-import { getVehicleFieldMap } from "@/lib/vehicle-form-fields";
-import { useForm } from "react-hook-form";
+import VehicleDropdowns from "./VehicleDropdowns";
+import { getVehicleFieldMap, getEnquiryVehicleFieldMap, ENQUIRY_VIN_FIELD, prepareEnquiryVehicleData } from "@/lib/vehicle-form-fields";
+import { useForm, useWatch } from "react-hook-form";
 import type { GravityForm, GravityFormField } from "@/lib/gravity-forms";
 
 declare global {
@@ -22,15 +24,42 @@ type Props = {
   heading?: string;
   acceptingSubmissions?: boolean;
   initialValues?: Record<string, string>;
+  totalLossEnquiry?: boolean;
 };
 
-export default function GravityFormClient({ form, heading, acceptingSubmissions = true, initialValues }: Props) {
+export default function GravityFormClient({ form, heading, acceptingSubmissions = true, initialValues, totalLossEnquiry = false }: Props) {
   const [submitted, setSubmitted] = useState(false);
+  const [reviewPreference, setReviewPreference] = useState("");
+  const preferenceId = useId();
+  const vehicleLookupId = useId();
+  useEffect(() => {
+    if (!totalLossEnquiry) return;
+    const selectReview = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[data-review-preference]");
+      const preference = link?.dataset.reviewPreference;
+      if (preference && ["File review", "Written opinion & comparables", "Formal appraisal report"].includes(preference)) {
+        setReviewPreference(preference);
+      }
+    };
+    document.addEventListener("click", selectReview);
+    return () => document.removeEventListener("click", selectReview);
+  }, [totalLossEnquiry]);
   const [confirmationMessage, setConfirmationMessage] = useState("");
   const [error, setError] = useState("");
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const fileInputsRef = useRef<Map<string, FileList | null>>(new Map());
   const recaptchaReady = useRef(false);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const confirmationRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) feedbackRef.current?.focus();
+  }, [error, serverErrors]);
+
+  useEffect(() => {
+    if (submitted) confirmationRef.current?.focus();
+  }, [submitted]);
 
   const {
     register,
@@ -41,6 +70,8 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm({ defaultValues: initialValues });
+  const selectedService = useWatch({ control, name: "input_1" });
+  const showReviewPreference = totalLossEnquiry && selectedService === initialValues?.input_1;
 
   // Load reCAPTCHA v3 script
   useEffect(() => {
@@ -59,11 +90,14 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
   const getRecaptchaToken = useCallback((): Promise<string> => {
     if (!RECAPTCHA_SITE_KEY || !window.grecaptcha) return Promise.resolve("");
     return new Promise((resolve) => {
+      const timeout = window.setTimeout(() => resolve(""), 12000);
       window.grecaptcha.ready(async () => {
         try {
           const token = await window.grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: "form_submit" });
+          window.clearTimeout(timeout);
           resolve(token);
         } catch {
+          window.clearTimeout(timeout);
           resolve("");
         }
       });
@@ -72,7 +106,11 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
 
   const hasFileFields = form.fields.some((f) => f.type === "fileupload");
 
-  const onSubmit = async (data: Record<string, string>) => {
+  const onSubmit = async (values: Record<string, string>) => {
+    const data = totalLossEnquiry ? prepareEnquiryVehicleData(values) : { ...values };
+    if (totalLossEnquiry && data.input_1 === initialValues?.input_1 && reviewPreference) {
+      data.input_11 = `Review preference: ${reviewPreference}\n\n${data.input_11 || ""}`.trim();
+    }
     setError("");
     setServerErrors({});
     if (!acceptingSubmissions) {
@@ -111,6 +149,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
         const res = await fetch("/api/forms/submit", {
           method: "POST",
           body: formData,
+          signal: AbortSignal.timeout(30000),
         });
         result = await res.json();
       } else {
@@ -119,6 +158,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ formId: form.id, data, recaptchaToken }),
+          signal: AbortSignal.timeout(30000),
         });
         result = await res.json();
       }
@@ -139,20 +179,24 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
       }
     } catch (err) {
       console.error("Form submission error:", err);
-      setError("There was a problem submitting the form. Please try again.");
+      setError("We could not confirm whether your enquiry was received. Please call before sending it again.");
     }
   };
 
   if (submitted) {
     return (
       <div
-        className="relative mb-4 bg-primary text-sm text-primary-contrast p-7 [&_a]:underline [&_a]:text-primary-contrast"
+        ref={confirmationRef}
+        role="status"
+        tabIndex={-1}
+        className="relative mb-4 rounded-md bg-slate-900 p-7 text-base leading-7 text-white focus:outline-2 focus:outline-offset-4 focus:outline-sky-700 [&_a]:underline [&_a]:text-white"
         dangerouslySetInnerHTML={{ __html: confirmationMessage }}
       />
     );
   }
 
   const vehicleFields = getVehicleFieldMap(form.id, form.fields);
+  const enquiryVehicleFields = totalLossEnquiry ? getEnquiryVehicleFieldMap(form.id, form.fields) : null;
 
   const visibleFields = form.fields.filter(
     (f) => f.visibility !== "hidden" && f.type !== "hidden" && f.type !== "captcha"
@@ -167,18 +211,51 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
       {!acceptingSubmissions && (
         <p role="status" className="mb-6 rounded border border-slate-300 bg-slate-50 p-4 text-sm leading-6">
           Intake preview: submissions and document uploads are not enabled yet.
-          For a current enquiry, please <a href="/contact" className="underline">contact us</a>.
+          For a current enquiry, please <Link href="/contact" className="underline">contact us</Link>.
         </p>
       )}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form noValidate aria-busy={isSubmitting} onSubmit={(event) => {
+        void handleSubmit(onSubmit, () => {
+        setServerErrors({});
+        setError("Please complete the required fields and check your email address.");
+        })(event);
+      }} className="space-y-4">
+        <p className="text-sm leading-6 text-slate-600">Fields marked <span aria-hidden="true">*</span><span className="sr-only">with an asterisk</span> are required. {form.id === 8 && " Vehicle details are optional for your first enquiry."}</p>
+        {error && <div ref={feedbackRef} role="alert" tabIndex={-1} className="rounded-md border border-red-300 bg-red-50 p-4 text-base leading-6 text-red-900 focus:outline-2 focus:outline-offset-2 focus:outline-red-700">
+          <p>{error}</p>
+          <p className="mt-2">Your details are still here. If you cannot send the form, call <a href="tel:+17789082804" className="font-bold underline">778-908-2804</a>.</p>
+        </div>}
+        {showReviewPreference && <div>
+          <label htmlFor={preferenceId} className={labelClasses}>Review preference (optional)</label>
+          <select id={preferenceId} name="review_preference" className={inputClasses.replace("appearance-none", "appearance-auto")} value={reviewPreference} onChange={(event) => setReviewPreference(event.target.value)} aria-describedby={`${preferenceId}-help`}>
+            <option value="">Help me choose</option>
+            <option value="File review">File review</option>
+            <option value="Written opinion & comparables">Written opinion</option>
+            <option value="Formal appraisal report">Formal report</option>
+          </select>
+          {reviewPreference && <p role="status" className="mt-2 text-sm font-semibold leading-6 text-slate-800">{reviewPreference === "File review" ? "$150 plus tax" : reviewPreference === "Written opinion & comparables" ? "$250 plus tax" : "From $500 plus tax; final scope and quote agreed first."}</p>}
+          <p id={`${preferenceId}-help`} className="mt-2 text-sm leading-6 text-slate-600">This is a preference, not a booking. We will agree the scope and fee with you before paid work begins.</p>
+        </div>}
         {visibleFields.map((field) => {
           const name = `input_${field.id}`;
           const clientError = errors[name]?.message as string;
           const serverError = serverErrors[name];
           return (
             <Fragment key={field.id}>
+              {enquiryVehicleFields?.year === name && <div className="space-y-4 border-t border-slate-200 pt-5">
+                <div>
+                  <label htmlFor={vehicleLookupId} className={labelClasses}>VIN or serial number (optional)</label>
+                  <input id={vehicleLookupId} type="text" {...register(ENQUIRY_VIN_FIELD)} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={50} className={inputClasses} aria-describedby={`${vehicleLookupId}-help`} />
+                  <p id={`${vehicleLookupId}-help`} className="mt-2 text-sm leading-6 text-slate-600">A VIN can help identify your vehicle. Leave this blank if it is not handy.</p>
+                </div>
+                <VehicleVinLookup fields={enquiryVehicleFields} control={control} getValues={getValues} setValue={setValue} setFocus={setFocus} disabled={isSubmitting} />
+                <VehicleDropdowns fields={enquiryVehicleFields} control={control} listId={vehicleLookupId} />
+              </div>}
               <FormField
                 field={field}
+                listId={enquiryVehicleFields && name === enquiryVehicleFields.year ? `${vehicleLookupId}-year`
+                  : enquiryVehicleFields && name === enquiryVehicleFields.make ? `${vehicleLookupId}-make`
+                  : enquiryVehicleFields && name === enquiryVehicleFields.model ? `${vehicleLookupId}-model` : undefined}
                 register={register}
                 error={clientError || serverError}
                 errors={errors}
@@ -200,26 +277,26 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
           );
         })}
 
-        {error && <div className="w-full bg-[#e24141] text-white px-[10px] py-[5px] text-sm uppercase">{error}</div>}
-
         <button
           type="submit"
           disabled={isSubmitting || !acceptingSubmissions}
-          className="text-primary-contrast bg-primary border-0 py-2 px-6 focus:outline-none hover:opacity-80 rounded text-lg disabled:opacity-50"
+          className="min-h-12 w-full rounded-md bg-slate-900 px-6 py-3 text-base font-bold text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700 disabled:opacity-50 sm:w-auto"
         >
           {isSubmitting ? "Submitting..." : form.button?.text || "Submit"}
         </button>
+        {isSubmitting && <p role="status" className="text-sm text-slate-600">Sending your enquiry. Please keep this page open.</p>}
       </form>
     </div>
   );
 }
 
-const inputClasses = "relative h-[62px] w-full m-0 bg-transparent border border-[#e5efef] appearance-none rounded-none shadow-none outline-none px-5 py-4 focus:border-primary text-base";
+const inputClasses = "relative h-[62px] w-full m-0 bg-transparent border border-slate-400 appearance-none rounded-md shadow-none outline-none px-5 py-4 focus:border-sky-700 focus:ring-2 focus:ring-sky-700 text-base";
 const labelClasses = "block text-xs uppercase font-bold pb-[7px]";
-const errorClasses = "w-full bg-[#e24141] text-white px-[10px] py-[5px] mt-[10px] text-sm uppercase";
+const errorClasses = "mt-2 text-sm font-semibold leading-6 text-red-800";
 
 function FormField({
   field,
+  listId,
   register,
   error,
   errors,
@@ -228,6 +305,7 @@ function FormField({
   uploadsEnabled,
 }: {
   field: GravityFormField;
+  listId?: string;
   register: ReturnType<typeof useForm>["register"];
   error?: string;
   errors: ReturnType<typeof useForm>["formState"]["errors"];
@@ -235,7 +313,15 @@ function FormField({
   fileInputsRef: React.RefObject<Map<string, FileList | null>>;
   uploadsEnabled: boolean;
 }) {
+  const inputId = useId();
   const name = `input_${field.id}`;
+  const label = <>{field.label}{field.isRequired && <span aria-hidden="true"> *</span>}</>;
+  const inputAccessibility = {
+    id: inputId,
+    "aria-required": field.isRequired || undefined,
+    "aria-invalid": !!error,
+    "aria-describedby": [error ? `${inputId}-error` : "", field.description && ["textarea", "post_content", "text"].includes(field.type) ? `${inputId}-description` : ""].filter(Boolean).join(" ") || undefined,
+  };
   const validation = field.isRequired ? { required: `${field.label} is required` } : {};
 
   switch (field.type) {
@@ -244,7 +330,7 @@ function FormField({
       const visibleInputs = field.inputs?.filter((inp) => !inp.isHidden) || [];
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <p className={labelClasses}>{label}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {visibleInputs.map((inp) => {
               const subName = `input_${inp.id}`;
@@ -253,12 +339,16 @@ function FormField({
                 <div key={inp.id}>
                   <input
                     type="text"
+                    id={`${inputId}-${inp.id}`}
+                    aria-label={`${field.label}: ${inp.label}`}
+                    aria-required={field.isRequired || undefined}
+                    aria-invalid={!!subError || !!serverErrors[subName]}
                     {...register(subName, field.isRequired ? { required: `${inp.label} is required` } : {})}
                     placeholder={inp.label}
                     className={inputClasses}
                     autoComplete={inp.autocompleteAttribute}
                   />
-                  <span className="text-xs text-gray-500 mt-1 block">{inp.label}</span>
+                  <label htmlFor={`${inputId}-${inp.id}`} className="text-xs text-gray-500 mt-1 block">{inp.label}</label>
                   {subError && <div className={errorClasses}>{subError}</div>}
                 </div>
               );
@@ -278,10 +368,11 @@ function FormField({
 
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
-          <div className="relative w-full border border-[#e5efef] bg-transparent">
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
+          <div className="relative w-full border border-slate-400 bg-transparent">
             <input
               type="file"
+              {...inputAccessibility}
               disabled={!uploadsEnabled}
               accept={accept}
               multiple={multiple}
@@ -292,7 +383,7 @@ function FormField({
             />
           </div>
           {field.description && (
-            <p className="text-xs text-gray-500 mt-1">{field.description}</p>
+            <p id={`${inputId}-description`} className="text-sm leading-6 text-slate-600 mt-2">{field.description}</p>
           )}
           {field.allowedExtensions && (
             <p className="text-xs text-gray-400 mt-1">
@@ -304,7 +395,7 @@ function FormField({
               Max size: {field.maxFileSize}MB
             </p>
           )}
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
     }
@@ -327,17 +418,18 @@ function FormField({
     case "post_content":
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
           <textarea
+            {...inputAccessibility}
             {...register(name, validation)}
             placeholder={field.placeholder}
-            className="relative w-full m-0 bg-transparent border border-[#e5efef] appearance-none rounded-none shadow-none outline-none px-5 py-4 focus:border-primary min-h-[150px] max-w-full text-base"
+            className="relative w-full m-0 bg-transparent border border-slate-400 appearance-none rounded-md shadow-none outline-none px-5 py-4 focus:border-sky-700 focus:ring-2 focus:ring-sky-700 min-h-[150px] max-w-full text-base"
             rows={4}
           />
           {field.description && (
-            <p className="text-xs text-gray-500 mt-1">{field.description}</p>
+            <p id={`${inputId}-description`} className="text-sm leading-6 text-slate-600 mt-2">{field.description}</p>
           )}
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -345,10 +437,11 @@ function FormField({
     case "select":
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
           <div className="relative">
             <select
-              {...register(name, validation)}
+              {...inputAccessibility}
+            {...register(name, validation)}
               className={inputClasses}
             >
               <option value="">{field.placeholder || "Select..."}</option>
@@ -360,7 +453,7 @@ function FormField({
             </select>
             <div className="absolute right-[30px] top-1/2 -translate-y-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[6px] border-t-[#ccd7de] pointer-events-none" />
           </div>
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -368,7 +461,7 @@ function FormField({
     case "checkbox":
       return (
         <div className="mb-[25px]">
-          <span className={labelClasses}>{field.label}</span>
+          <span className={labelClasses}>{label}</span>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {field.choices?.map((choice, idx) => (
               <label key={choice.value} className="flex items-center gap-2 cursor-pointer">
@@ -381,7 +474,7 @@ function FormField({
               </label>
             ))}
           </div>
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -389,7 +482,7 @@ function FormField({
     case "radio":
       return (
         <div className="mb-[25px]">
-          <span className={labelClasses}>{field.label}</span>
+          <span className={labelClasses}>{label}</span>
           <div className="flex flex-wrap max-w-[500px]">
             {field.choices?.map((choice) => (
               <label key={choice.value} className="mr-5 mb-2 cursor-pointer">
@@ -397,15 +490,15 @@ function FormField({
                   type="radio"
                   value={choice.value}
                   {...register(name, validation)}
-                  className="peer hidden"
+                  className="peer sr-only"
                 />
-                <span className="flex items-center justify-center min-w-[125px] px-[25px] py-[10px] bg-[#f2f2f2] transition-all duration-300 cursor-pointer hover:bg-[#2c312c] hover:text-white peer-checked:bg-[#00b040] peer-checked:text-white">
+                <span className="flex items-center justify-center min-w-[125px] px-[25px] py-[10px] bg-[#f2f2f2] transition-all duration-300 cursor-pointer hover:bg-[#2c312c] hover:text-white peer-checked:bg-slate-900 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-700">
                   {choice.text}
                 </span>
               </label>
             ))}
           </div>
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -414,9 +507,10 @@ function FormField({
       const hasConfirm = field.emailConfirmEnabled && field.inputs && field.inputs.length > 1;
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
           <input
             type="email"
+            {...inputAccessibility}
             {...register(name, {
               ...validation,
               pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Invalid email" },
@@ -424,8 +518,10 @@ function FormField({
             placeholder={field.placeholder || field.inputs?.[0]?.label || ""}
             className={inputClasses}
             autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
           />
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
           {hasConfirm && (
             <div className="mt-4">
               <input
@@ -436,6 +532,9 @@ function FormField({
                 placeholder={field.inputs?.[1]?.label || "Confirm Email"}
                 className={inputClasses}
                 autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-label="Confirm email"
               />
               <span className="text-xs text-gray-500 mt-1 block">Confirm Email</span>
               {errors[`input_${field.id}_2`]?.message && (
@@ -451,15 +550,16 @@ function FormField({
     case "phone":
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
           <input
             type="tel"
+            {...inputAccessibility}
             {...register(name, validation)}
             placeholder={field.placeholder}
             className={inputClasses}
             autoComplete="tel"
           />
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -467,14 +567,15 @@ function FormField({
     case "number":
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
           <input
             type="number"
+            {...inputAccessibility}
             {...register(name, validation)}
             placeholder={field.placeholder}
             className={inputClasses}
           />
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -482,13 +583,14 @@ function FormField({
     case "date":
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
           <input
             type="date"
+            {...inputAccessibility}
             {...register(name, validation)}
             className={inputClasses}
           />
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -496,13 +598,14 @@ function FormField({
     case "time":
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
           <input
             type="time"
+            {...inputAccessibility}
             {...register(name, validation)}
             className={inputClasses}
           />
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -510,14 +613,15 @@ function FormField({
     case "website":
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
           <input
             type="url"
+            {...inputAccessibility}
             {...register(name, validation)}
             placeholder={field.placeholder || "https://"}
             className={inputClasses}
           />
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -526,7 +630,7 @@ function FormField({
       const addressInputs = field.inputs?.filter((inp) => !inp.isHidden) || [];
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
+          <p className={labelClasses}>{label}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {addressInputs.map((inp) => {
               const subName = `input_${inp.id}`;
@@ -535,12 +639,16 @@ function FormField({
                 <div key={inp.id} className={inp.label.toLowerCase().includes("street") ? "sm:col-span-2" : ""}>
                   <input
                     type="text"
+                    id={`${inputId}-${inp.id}`}
+                    aria-label={`${field.label}: ${inp.label}`}
+                    aria-required={field.isRequired || undefined}
+                    aria-invalid={!!subError || !!serverErrors[subName]}
                     {...register(subName, field.isRequired ? { required: `${inp.label} is required` } : {})}
                     placeholder={inp.label}
                     className={inputClasses}
                     autoComplete={inp.autocompleteAttribute}
                   />
-                  <span className="text-xs text-gray-500 mt-1 block">{inp.label}</span>
+                  <label htmlFor={`${inputId}-${inp.id}`} className="text-xs text-gray-500 mt-1 block">{inp.label}</label>
                   {subError && <div className={errorClasses}>{subError}</div>}
                 </div>
               );
@@ -557,15 +665,16 @@ function FormField({
           <label className="flex items-start gap-2 cursor-pointer">
             <input
               type="checkbox"
+              {...inputAccessibility}
               {...register(name, field.isRequired ? { required: `${field.label} is required` } : {})}
               className="mt-1"
             />
-            <span className="text-sm">{field.label}</span>
+            <span className="text-sm">{label}</span>
           </label>
           {field.description && (
             <p className="text-xs text-gray-500 mt-1 ml-6">{field.description}</p>
           )}
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
 
@@ -586,10 +695,11 @@ function FormField({
       const fieldName = `input_${field.id}`;
       return (
         <div className="mb-[25px]">
-          <label className={labelClasses}>{field.label}</label>
-          <div className="relative w-full border border-[#e5efef] bg-transparent">
+          <label htmlFor={inputId} className={labelClasses}>{label}</label>
+          <div className="relative w-full border border-slate-400 bg-transparent">
             <input
               type="file"
+              {...inputAccessibility}
               disabled={!uploadsEnabled}
               accept={accept}
               onChange={(e) => {
@@ -599,9 +709,9 @@ function FormField({
             />
           </div>
           {field.description && (
-            <p className="text-xs text-gray-500 mt-1">{field.description}</p>
+            <p id={`${inputId}-description`} className="text-sm leading-6 text-slate-600 mt-2">{field.description}</p>
           )}
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
     }
@@ -610,17 +720,21 @@ function FormField({
     default:
       return (
         <div className="mb-[25px]">
-          {field.label && <label className={labelClasses}>{field.label}</label>}
+          {field.label && <label htmlFor={inputId} className={labelClasses}>{label}</label>}
           <input
             type="text"
+            list={listId}
+            autoComplete={field.label === "Full Name" ? "name" : undefined}
+            inputMode={/^(Vehicle Year|Mileage)/i.test(field.label) ? "numeric" : undefined}
+            {...inputAccessibility}
             {...register(name, validation)}
             placeholder={field.placeholder}
             className={inputClasses}
           />
           {field.description && (
-            <p className="text-xs text-gray-500 mt-1">{field.description}</p>
+            <p id={`${inputId}-description`} className="text-sm leading-6 text-slate-600 mt-2">{field.description}</p>
           )}
-          {error && <div className={errorClasses}>{error}</div>}
+          {error && <div id={`${inputId}-error`} className={errorClasses}>{error}</div>}
         </div>
       );
   }

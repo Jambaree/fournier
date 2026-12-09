@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:vin": "node --experimental-strip-types --test tests/vehicle-vin.test.mjs",
+    "test:vin": "node --experimental-strip-types --test tests/vehicle-vin.test.mjs tests/vehicle-options.test.mjs",
     "test:intake": "node --experimental-strip-types --test tests/intake-readiness.test.mjs",
     "test:services": "node --experimental-strip-types --test tests/appraisal-services.test.mjs",
     "test:seo": "node --experimental-strip-types --test tests/public-seo.test.mjs"

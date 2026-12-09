@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decodeVehicleVin, isLookupVin, normalizeVin } from '../src/lib/vehicle-vin.ts';
-import { getVehicleFieldMap } from '../src/lib/vehicle-form-fields.ts';
+import { getVehicleFieldMap, getEnquiryVehicleFieldMap, prepareEnquiryVehicleData } from '../src/lib/vehicle-form-fields.ts';
 
 const VIN='1HGCM82633A004352';
 const row={ErrorCode:'0',ModelYear:'2003',Make:'HONDA',Model:'Accord',Trim:'EX-V6'};
@@ -74,4 +74,20 @@ test('field IDs may differ and explicit field markers are supported',()=>{
 test('the owner’s saved intake labels map to the same editable vehicle fields',()=>{
  const saved=['Vehicle Identification Number (VIN)','Year','Make - Manufacturer','Vehicle Model','Trim'].map((label,i)=>({id:i+6,label,type:'text'}));
  assert.deepEqual(getVehicleFieldMap(6,saved),{vin:'input_6',year:'input_7',make:'input_8',model:'input_9',trim:'input_10'});
+});
+
+const enquiryFields=['Vehicle Year','Vehicle Make','Vehicle Model','Trim or Conversion (optional)'].map((label,i)=>({id:[7,8,9,10][i],label,type:'text'}));
+test('existing enquiry fields receive VIN support without inventing a Gravity Forms field',()=>{
+ assert.deepEqual(getEnquiryVehicleFieldMap(8,enquiryFields),{vin:'vehicle_lookup_vin',year:'input_7',make:'input_8',model:'input_9',trim:'input_10'});
+ assert.equal(getEnquiryVehicleFieldMap(1,enquiryFields),null);
+ assert.equal(getEnquiryVehicleFieldMap(8,enquiryFields.slice(0,3)),null);
+});
+test('an enquiry VIN is retained in the existing message and never sent as an invented field',()=>{
+ const values={vehicle_lookup_vin:' '+VIN.toLowerCase()+' ',input_7:'2003',input_11:'Please review the offer.'};
+ const data=prepareEnquiryVehicleData(values);
+ assert.equal(data.vehicle_lookup_vin,undefined);
+ assert.equal(data.input_7,'2003');
+ assert.equal(data.input_11,'VIN / serial number: '+VIN+'\n\nPlease review the offer.');
+ assert.equal(values.input_11,'Please review the offer.');
+ assert.equal(prepareEnquiryVehicleData({vehicle_lookup_vin:'',input_11:'Manual enquiry.'}).input_11,'Manual enquiry.');
 });
