@@ -1,9 +1,10 @@
+import { parseDocumentSession, type DocumentUploadSession } from "./private-documents";
+
 const WP_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL!;
 const GF_KEY = process.env.GRAVITY_FORMS_API_KEY!;
 const GF_SECRET = process.env.GRAVITY_FORMS_API_SECRET!;
 const WP_USERNAME = process.env.WP_USERNAME!;
 const WP_APP_PASSWORD = process.env.WP_APP_PASSWORD!;
-import { parseDocumentSession, type DocumentUploadSession } from "./private-documents";
 
 export type GravityFormFieldInput = {
   id: string;
@@ -112,12 +113,13 @@ export async function submitFormEntry(
   data: Record<string, string>
 ): Promise<GFSubmissionResult> {
   const url = `${WP_URL}/wp-json/gf/v2/forms/${formId}/submissions`;
+  const privateDocuments = Number(formId) === 8 && data.input_1 === "ICBC Total Loss Offer Review";
 
   const res = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: getWpAuth(),
+      Authorization: privateDocuments ? getApiKeyAuth() : getWpAuth(),
     },
     body: JSON.stringify(data),
   });
@@ -131,12 +133,12 @@ export async function submitFormEntry(
 
   const result = JSON.parse(text);
   const output = parseSubmissionResult(result);
-  if (output.is_valid && Number(formId) === 8 && data.input_1 === "ICBC Total Loss Offer Review") {
+  if (output.is_valid && privateDocuments) {
     const entryId = Number(result.entry_id);
     if (Number.isSafeInteger(entryId) && entryId > 0) {
       try {
-        const sessionResponse = await fetch(`${WP_URL}/wp-json/fournier-documents/v1/session`, {
-          method: "POST", headers: { "Content-Type": "application/json", Authorization: getWpAuth() },
+        const sessionResponse = await fetch(`${WP_URL}/wp-json/gf/v2/fournier-documents/session`, {
+          method: "POST", headers: { "Content-Type": "application/json", Authorization: getApiKeyAuth() },
           body: JSON.stringify({ entry_id: entryId }), cache: "no-store", signal: AbortSignal.timeout(8000),
         });
         const session = sessionResponse.ok ? parseDocumentSession(await sessionResponse.json()) : null;
