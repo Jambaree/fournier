@@ -33,3 +33,35 @@ export function parseDocumentLink(fragment: string): DocumentUploadSession | nul
     return session && Date.parse(session.expires_at) > Date.now() ? session : null;
   } catch { return null; }
 }
+
+export const REVIEW_FIELDS = [
+  { key: "vin", label: "VIN (17 characters)", numeric: false },
+  { key: "year", label: "Vehicle year", numeric: true },
+  { key: "make", label: "Make", numeric: false },
+  { key: "model", label: "Model", numeric: false },
+  { key: "trim", label: "Trim", numeric: false },
+  { key: "mileage_km", label: "Odometer (km, digits only)", numeric: true },
+  { key: "icbc_value", label: "ICBC stated vehicle value (CAD)", numeric: true },
+  { key: "settlement_offer", label: "Settlement offer (CAD)", numeric: true },
+  { key: "claim_number", label: "Claim number", numeric: false },
+  { key: "report_date", label: "Report date", numeric: false },
+] as const;
+export type ReviewField = typeof REVIEW_FIELDS[number]["key"];
+export type DocumentReviewGrant = { id: string; token: string; expires_at: string; extract_url: string; save_url: string; pdf_text_supported: boolean };
+export function parseReviewGrant(value: unknown): DocumentReviewGrant | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const base = "https://fournierwp.wpenginepowered.com/wp-json/fournier-documents/v1/";
+  if (typeof v.id !== "string" || !/^[a-f0-9-]{36}$/.test(v.id) || typeof v.token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(v.token)) return null;
+  if (v.extract_url !== base + "extract" || v.save_url !== base + "review" || typeof v.pdf_text_supported !== "boolean" || typeof v.expires_at !== "string" || !Number.isFinite(Date.parse(v.expires_at))) return null;
+  return v as DocumentReviewGrant;
+}
+export function parseReviewSuggestions(value: unknown): Partial<Record<ReviewField, string>> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const result: Partial<Record<ReviewField, string>> = {};
+  for (const { key } of REVIEW_FIELDS) {
+    const v = (value as Record<string, unknown>)[key];
+    if (typeof v === "string" && v.length <= 160) result[key] = v;
+  }
+  return result;
+}

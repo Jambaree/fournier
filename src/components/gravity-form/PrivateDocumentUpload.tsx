@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { documentFileError, type DocumentUploadSession } from "@/lib/private-documents";
+import { documentFileError, parseReviewGrant, type DocumentReviewGrant, type DocumentUploadSession } from "@/lib/private-documents";
 
-type Upload = { id: string; file: File; status: "ready" | "uploading" | "saved" | "error"; error?: string };
+import DocumentReviewForm from "./DocumentReviewForm";
+
+type Upload = { review?: DocumentReviewGrant; id: string; file: File; status: "ready" | "uploading" | "saved" | "error"; error?: string };
 
 export default function PrivateDocumentUpload({ session }: { session: DocumentUploadSession }) {
   const [items, setItems] = useState<Upload[]>([]);
@@ -36,7 +38,7 @@ export default function PrivateDocumentUpload({ session }: { session: DocumentUp
           const response = await fetch(session.upload_url, { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", headers: { "X-Fournier-Upload-Token": session.token }, body: data, signal: AbortSignal.timeout(120000) });
           const result = await response.json();
           if (!response.ok || result.saved !== true || result.reference !== session.reference) throw new Error(typeof result.message === "string" ? result.message : "The file was not confirmed saved. Please retry.");
-          update(item.id, { status: "saved" });
+          update(item.id, { status: "saved", review: parseReviewGrant(result.review) || undefined });
         } catch (e) {
           update(item.id, { status: "error", error: e instanceof Error && e.name !== "TimeoutError" && e.name !== "TypeError" ? e.message : "We could not confirm this upload. Retry uses the same file reference to avoid duplicates." });
         }
@@ -59,6 +61,7 @@ export default function PrivateDocumentUpload({ session }: { session: DocumentUp
         {items.map(item => <li key={item.id} className="rounded border border-slate-200 p-3">
           <p className="break-all font-semibold">{item.file.name}</p>
           <p className="text-sm">{item.status === "saved" ? "Saved privately" : item.status === "uploading" ? "Uploading…" : item.status === "error" ? "Needs retry" : "Ready to upload"}</p>
+          {item.status === "saved" && item.review && <DocumentReviewForm grant={item.review} file={item.file} reference={session.reference} />}
           {item.error && <p className="mt-1 text-sm text-red-800">{item.error}</p>}
           {!busy && item.status !== "saved" && <button type="button" className="mt-1 min-h-11 px-2 text-sm underline" onClick={() => setItems(current => current.filter(i => i.id !== item.id))}>Remove {item.file.name}</button>}
         </li>)}
