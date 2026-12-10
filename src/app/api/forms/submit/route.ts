@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       }
 
       const result = await submitFormWithFiles(Number(formId), gfFormData);
-      return NextResponse.json(result);
+      return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
     } else {
       // Handle regular JSON submissions
       const { formId, data, recaptchaToken } = await request.json();
@@ -84,14 +84,14 @@ export async function POST(request: NextRequest) {
       }
 
       const result = await submitFormEntry(formId, data);
-      return NextResponse.json(result);
+      return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
     }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to submit form";
-    console.error("Form submission error:", message);
+  } catch {
+    const message = "We could not confirm whether your enquiry was received. Please call before sending it again.";
+    console.error("Form submission failed; request details omitted.");
     return NextResponse.json(
       { is_valid: false, message },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "private, no-store" } }
     );
   }
 }

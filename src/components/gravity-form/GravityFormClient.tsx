@@ -4,6 +4,8 @@ import { Fragment, useState, useRef, useEffect, useCallback, useId } from "react
 import Link from "next/link";
 import VehicleVinLookup from "./VehicleVinLookup";
 import VehicleDropdowns from "./VehicleDropdowns";
+import PrivateDocumentUpload from "./PrivateDocumentUpload";
+import { parseDocumentSession, parseDocumentLink, type DocumentUploadSession } from "@/lib/private-documents";
 import { getVehicleFieldMap, getEnquiryVehicleFieldMap, ENQUIRY_VIN_FIELD, prepareEnquiryVehicleData } from "@/lib/vehicle-form-fields";
 import { useForm, useWatch } from "react-hook-form";
 import type { GravityForm, GravityFormField } from "@/lib/gravity-forms";
@@ -46,12 +48,37 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
     return () => document.removeEventListener("click", selectReview);
   }, [totalLossEnquiry]);
   const [confirmationMessage, setConfirmationMessage] = useState("");
+  const [uploadSession, setUploadSession] = useState<DocumentUploadSession | null>(null);
+  const [uploadUnavailable, setUploadUnavailable] = useState(false);
   const [error, setError] = useState("");
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const fileInputsRef = useRef<Map<string, FileList | null>>(new Map());
   const recaptchaReady = useRef(false);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!totalLossEnquiry) return;
+    let frame = 0;
+    const resume = () => {
+      if (!new URLSearchParams(location.hash.slice(1)).has("documents")) return;
+      const session = parseDocumentLink(location.hash);
+      // Remove the grant from the address bar before loading optional third-party scripts.
+      history.replaceState(null, "", location.pathname + location.search + "#request-write-off-review");
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setUploadSession(session);
+        setSubmitted(true);
+        setUploadUnavailable(false);
+        setConfirmationMessage(session
+          ? "<p>Your enquiry is already saved. You can add supporting documents below.</p>"
+          : "<p>This document upload link is invalid or has expired. Please reply to your enquiry email or call 778-908-2804 for a new link. You do not need to submit another enquiry.</p>");
+      });
+    };
+    resume();
+    window.addEventListener("hashchange", resume);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange", resume); };
+  }, [totalLossEnquiry]);
 
   useEffect(() => {
     if (error) feedbackRef.current?.focus();
@@ -164,6 +191,8 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
       }
 
       if (result.is_valid) {
+        setUploadSession(parseDocumentSession(result.document_upload));
+        setUploadUnavailable(result.document_upload_unavailable === true);
         setSubmitted(true);
         setConfirmationMessage(
           result.confirmation_message || "Thank you for your submission."
@@ -185,6 +214,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
 
   if (submitted) {
     return (
+      <div>
       <div
         ref={confirmationRef}
         role="status"
@@ -192,6 +222,9 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
         className="relative mb-4 rounded-md bg-slate-900 p-7 text-base leading-7 text-white focus:outline-2 focus:outline-offset-4 focus:outline-sky-700 [&_a]:underline [&_a]:text-white"
         dangerouslySetInnerHTML={{ __html: confirmationMessage }}
       />
+      {uploadSession && <PrivateDocumentUpload session={uploadSession} />}
+      {uploadUnavailable && <p role="status" className="mt-4 rounded border border-slate-300 bg-white p-5 text-slate-900">Your enquiry is saved, but document uploads are temporarily unavailable. Please reply to your acknowledgement email or call 778-908-2804 for help sending documents. You do not need to submit another enquiry.</p>}
+      </div>
     );
   }
 

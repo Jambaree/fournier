@@ -3,6 +3,7 @@ const GF_KEY = process.env.GRAVITY_FORMS_API_KEY!;
 const GF_SECRET = process.env.GRAVITY_FORMS_API_SECRET!;
 const WP_USERNAME = process.env.WP_USERNAME!;
 const WP_APP_PASSWORD = process.env.WP_APP_PASSWORD!;
+import { parseDocumentSession, type DocumentUploadSession } from "./private-documents";
 
 export type GravityFormFieldInput = {
   id: string;
@@ -57,6 +58,8 @@ export type GFSubmissionResult = {
   confirmation_message?: string;
   confirmation_redirect?: string;
   validation_messages?: Record<string, string>;
+  document_upload?: DocumentUploadSession;
+  document_upload_unavailable?: boolean;
 };
 
 function parseSubmissionResult(result: Record<string, unknown>): GFSubmissionResult {
@@ -127,7 +130,22 @@ export async function submitFormEntry(
   }
 
   const result = JSON.parse(text);
-  return parseSubmissionResult(result);
+  const output = parseSubmissionResult(result);
+  if (output.is_valid && Number(formId) === 8 && data.input_1 === "ICBC Total Loss Offer Review") {
+    const entryId = Number(result.entry_id);
+    if (Number.isSafeInteger(entryId) && entryId > 0) {
+      try {
+        const sessionResponse = await fetch(`${WP_URL}/wp-json/fournier-documents/v1/session`, {
+          method: "POST", headers: { "Content-Type": "application/json", Authorization: getWpAuth() },
+          body: JSON.stringify({ entry_id: entryId }), cache: "no-store", signal: AbortSignal.timeout(8000),
+        });
+        const session = sessionResponse.ok ? parseDocumentSession(await sessionResponse.json()) : null;
+        if (session) output.document_upload = session;
+        else output.document_upload_unavailable = true;
+      } catch { output.document_upload_unavailable = true; }
+    } else output.document_upload_unavailable = true;
+  }
+  return output;
 }
 
 export async function submitFormWithFiles(
