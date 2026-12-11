@@ -136,14 +136,42 @@ export default async function Page({ params }: Props) {
     };
   });
 
+  const isPst = uri === "/vehicle-valuations/pst-vehicle-appraisals/";
+  const firstBlock = blocks?.[0];
+  const pstHero = isPst && firstBlock?.__typename === "hero" ? firstBlock : undefined;
+  // Keep the CMS checklist editable, but show it below the two-column hero.
+  const assessmentStart = pstHero?.subline?.search(/<h2\b[^>]*\bid=["']free-used-car-tax-check["'][^>]*>/i) ?? -1;
+  const assessment = assessmentStart >= 0 ? pstHero?.subline?.slice(assessmentStart) : undefined;
+  const pstIntro = pstHero && assessment ? {
+    ...pstHero,
+    headline: pstHero.headline === "Being taxed on more than you paid for a used car in BC?"
+      ? "Taxed on more than you paid for your used car?"
+      : pstHero.headline,
+    subline: pstHero.subline?.slice(0, assessmentStart).trim().replace(
+      /<p>When you buy a used vehicle privately in British Columbia,[\s\S]*?<\/p>/,
+      "<p>Bought a used car privately in B.C.?</p><p>If the value Autoplan used doesn’t reflect your car’s mileage, condition or needed repairs, a FIN 320 appraisal may help.</p>",
+    ),
+  } : undefined;
+
   return (
     <>
       {page.seo?.schema?.raw && <YoastHead schema={page.seo.schema.raw} />}
       <main>
-        {blocks && blocks.length > 0 ? (
+        {pstIntro && assessment && blocks ? (
+          <>
+            <BlockRenderer blocks={[pstIntro]} heroLayout="split" />
+            <section aria-labelledby="free-used-car-tax-check" className="mx-auto max-w-3xl px-6 pt-10 text-slate-800 sm:pt-12">
+              <div
+                className="space-y-4 text-base leading-relaxed [&_h2]:text-2xl [&_h2]:font-bold [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+                dangerouslySetInnerHTML={{ __html: assessment }}
+              />
+            </section>
+            <BlockRenderer blocks={blocks.slice(1)} />
+          </>
+        ) : blocks && blocks.length > 0 ? (
           <BlockRenderer
             blocks={blocks}
-            heroLayout={uri === "/vehicle-appraisal-services/" || uri === "/vehicle-valuations/pst-vehicle-appraisals/" ? "split" : undefined}
+            heroLayout={uri === "/vehicle-appraisal-services/" || isPst ? "split" : undefined}
             intakeLinksEnabled={uri === "/vehicle-appraisal-services/" && intakeReady}
           />
         ) : (
