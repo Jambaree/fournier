@@ -12,4 +12,5 @@ export const MARKETING_CONTENT_UPDATES: Readonly<Record<string, string>> = {
   "/vehicle-appraisal-services": ICBC_GUIDE_UPDATED_AT,
   "/faq": ICBC_GUIDE_UPDATED_AT,
   "/contact": "2026-12-11",
+  "/law-firm-resources": "2026-12-11",
 };

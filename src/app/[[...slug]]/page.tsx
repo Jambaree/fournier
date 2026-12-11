@@ -7,6 +7,8 @@ import { getPageByUri, getAllPages, type AcfButton } from "@/lib/wordpress";
 import BlockRenderer from "@/components/blocks/BlockRenderer";
 import YoastHead from "@/components/seo/YoastHead";
 import TotalLossGuideLink from "@/components/total-loss/TotalLossGuideLink";
+import ProfessionalReferralPage from "@/components/professional-referrals/ProfessionalReferralPage";
+import { PROFESSIONAL_REFERRAL_SEO } from "@/lib/professional-referrals";
 import TotalLossPage from "@/components/total-loss/TotalLossPage";
 import GravityFormBlock from "@/components/gravity-form/GravityFormBlock";
 import { prioritizeTotalLossOnHomepage } from "@/lib/home-service-priority";
@@ -33,8 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const seo = page.seo;
   const isTotalLoss = uri === "/vehicle-write-off/";
-  const title = isTotalLoss ? TOTAL_LOSS_SEO.title : seo?.title || page.title;
-  const description = isTotalLoss ? TOTAL_LOSS_SEO.description : marketingPageDescription(uri, seo?.metaDesc);
+  const customSeo = isTotalLoss ? TOTAL_LOSS_SEO : uri === "/law-firm-resources/" ? PROFESSIONAL_REFERRAL_SEO : undefined;
+  const title = customSeo?.title || seo?.title || page.title;
+  const description = customSeo?.description || marketingPageDescription(uri, seo?.metaDesc);
   const canonical = publicPageUrl(uri);
 
   return {
@@ -43,8 +46,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical },
     ...(!isMarketingPage(uri) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
-      title: isTotalLoss ? title : seo?.opengraphTitle || title,
-      description: isTotalLoss ? description : seo?.opengraphDescription || description,
+      title: customSeo ? title : seo?.opengraphTitle || title,
+      description: customSeo ? description : seo?.opengraphDescription || description,
       url: canonical,
       siteName: seo?.opengraphSiteName || "Fournier Auto Group",
       type: (seo?.opengraphType as "website" | "article") || "website",
@@ -54,8 +57,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: isTotalLoss ? title : seo?.opengraphTitle || title,
-      description: isTotalLoss ? description : seo?.opengraphDescription || description,
+      title: customSeo ? title : seo?.opengraphTitle || title,
+      description: customSeo ? description : seo?.opengraphDescription || description,
     },
   };
 }
@@ -67,6 +70,10 @@ export default async function Page({ params }: Props) {
 
   if (!page) {
     notFound();
+  }
+
+  if (uri === "/law-firm-resources/") {
+    return <ProfessionalReferralPage />;
   }
 
   if (uri === "/vehicle-write-off/") {

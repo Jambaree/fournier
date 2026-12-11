@@ -62,6 +62,19 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
         </div>
       </section>
 
+      <section className="border-y border-sky-100 bg-sky-50 py-10 sm:py-12" aria-labelledby="appraisal-expertise">
+        <div className="mx-auto max-w-6xl px-6">
+          <p className="text-sm font-bold uppercase tracking-widest text-sky-800">Your appraiser · Rob Fournier</p>
+          <h2 id="appraisal-expertise" className="mt-3 max-w-3xl text-3xl font-bold leading-tight text-slate-950">Independent judgment when a valuation needs a closer look</h2>
+          <p className="mt-4 max-w-3xl leading-7">Rob receives ICBC total-loss referrals from other appraisers and is brought into files where valuation questions remain difficult or unresolved. The same evidence-based approach applies to an initial offer review: check the vehicle details, examine the market evidence and explain what the records support.</p>
+          <p className="mt-4 max-w-3xl leading-7">A review may confirm the existing offer or identify support for a different value. We explain the reasoning and limitations so you can decide on a proportionate next step.</p>
+          <div className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+            <Link href="/about" className="inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-4">Rob’s background and published case references</Link>
+            <Link href="/law-firm-resources" className="inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-4">Referring a client? Information for lawyers and appraisers</Link>
+          </div>
+        </div>
+      </section>
+
       <section id="review-options" className="scroll-mt-8 bg-slate-50 py-12 sm:py-16" aria-labelledby="options-title">
         <div className="mx-auto max-w-6xl px-6">
           <h2 id="options-title" className="text-3xl font-bold leading-tight text-slate-950">Choose the level of review your file needs</h2>
