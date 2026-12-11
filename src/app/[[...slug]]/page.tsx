@@ -10,7 +10,7 @@ import TotalLossGuideLink from "@/components/total-loss/TotalLossGuideLink";
 import TotalLossPage from "@/components/total-loss/TotalLossPage";
 import GravityFormBlock from "@/components/gravity-form/GravityFormBlock";
 import { prioritizeTotalLossOnHomepage } from "@/lib/home-service-priority";
-import { isMarketingPage, publicPageUrl, TOTAL_LOSS_SEO } from "@/lib/public-seo";
+import { isMarketingPage, publicPageUrl, marketingPageDescription, TOTAL_LOSS_SEO } from "@/lib/public-seo";
 
 type Props = {
   params: Promise<{ slug?: string[] }>;
@@ -34,8 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const seo = page.seo;
   const isTotalLoss = uri === "/vehicle-write-off/";
   const title = isTotalLoss ? TOTAL_LOSS_SEO.title : seo?.title || page.title;
-  const description = isTotalLoss ? TOTAL_LOSS_SEO.description : seo?.metaDesc
-    || (uri === "/" ? "Independent ICBC total-loss offer reviews and vehicle appraisals in BC. Compare services and request an appraisal from Fournier Auto Group." : undefined);
+  const description = isTotalLoss ? TOTAL_LOSS_SEO.description : marketingPageDescription(uri, seo?.metaDesc);
   const canonical = publicPageUrl(uri);
 
   return {
@@ -176,6 +175,7 @@ export default async function Page({ params }: Props) {
             blocks={blocks}
             heroLayout={uri === "/vehicle-appraisal-services/" || isPst ? "split" : undefined}
             intakeLinksEnabled={uri === "/vehicle-appraisal-services/" && intakeReady}
+            primaryContactHeading={uri === "/contact/"}
           />
         ) : (
           <section className="py-12">

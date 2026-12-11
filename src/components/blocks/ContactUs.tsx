@@ -1,7 +1,8 @@
 import type { ACFBlock, FormFlex } from "@/lib/wordpress";
 import GravityFormBlock from "@/components/gravity-form/GravityFormBlock";
 
-export default function ContactUs({ headline, subline, text, email, phone, address, link, flex }: ACFBlock) {
+export default function ContactUs({ headline, subline, text, email, phone, address, link, flex, primaryHeading = false }: ACFBlock & { primaryHeading?: boolean }) {
+  const Heading = primaryHeading ? "h1" : "h2";
   const formBlock = flex?.find((f) => "formid" in f) as FormFlex | undefined;
 
   return (
@@ -54,7 +55,7 @@ export default function ContactUs({ headline, subline, text, email, phone, addre
 
         <div className="lg:w-1/3 md:w-1/2 bg-white flex flex-col md:ml-auto w-full md:py-8 mt-8 md:mt-0">
           {headline && (
-            <h2
+            <Heading
               className="text-gray-900 text-lg mb-1 font-medium title-font"
               dangerouslySetInnerHTML={{ __html: headline }}
             />

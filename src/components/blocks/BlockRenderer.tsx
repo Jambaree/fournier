@@ -33,9 +33,13 @@ type Props = {
   blocks: ACFBlock[];
   heroLayout?: "split";
   intakeLinksEnabled?: boolean;
+  primaryContactHeading?: boolean;
 };
 
-export default function BlockRenderer({ blocks, heroLayout, intakeLinksEnabled }: Props) {
+export default function BlockRenderer({ blocks, heroLayout, intakeLinksEnabled, primaryContactHeading }: Props) {
+  const contactHeadingIndex = primaryContactHeading
+    ? blocks.findIndex(block => block.__typename === "contactus" && !!block.headline?.trim())
+    : -1;
   return (
     <>
       {blocks.map((block, i) => {
@@ -45,6 +49,10 @@ export default function BlockRenderer({ blocks, heroLayout, intakeLinksEnabled }
 
         if (block.__typename === "cards") {
           return <Cards key={i} {...block} intakeLinksEnabled={intakeLinksEnabled} />;
+        }
+
+        if (i === contactHeadingIndex) {
+          return <ContactUs key={i} {...block} primaryHeading />;
         }
 
         const Component = BLOCK_MAP[block.__typename];

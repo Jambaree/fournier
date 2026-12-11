@@ -16,6 +16,19 @@ export const TOTAL_LOSS_SEO = {
   description: "Is your ICBC write-off offer fair? Get an independent vehicle valuation review in BC. File reviews from $150 plus tax, with written opinions and formal reports available.",
 };
 
+// Fill known gaps without replacing descriptions supplied by the CMS.
+const PAGE_DESCRIPTION_FALLBACKS: Readonly<Record<string, string>> = {
+  "/": "Independent ICBC total-loss offer reviews and vehicle appraisals in BC. Compare services and request an appraisal from Fournier Auto Group.",
+  "/about": "Meet Rob Fournier and learn how Fournier Auto Group approaches independent vehicle appraisals, ICBC total-loss reviews and valuation evidence in BC.",
+  "/reviews": "Read client feedback on Fournier Auto Group's vehicle appraisals and help with ICBC and diminished-value matters, including communication and reports.",
+  "/faq": "Answers about vehicle appraisals in BC, ICBC write-off offers, valuation evidence and choosing the right review from Fournier Auto Group.",
+  "/contact": "Contact Fournier Auto Group about an ICBC total-loss offer review or vehicle appraisal in BC. Call 778-908-2804 or send an enquiry online.",
+};
+
+export function marketingPageDescription(uri: string, cmsDescription?: string): string | undefined {
+  return cmsDescription?.trim() || PAGE_DESCRIPTION_FALLBACKS[new URL(publicPageUrl(uri)).pathname];
+}
+
 export function buildMarketingSitemap(pages: { uri: string; modified?: string }[], contentUpdates: Readonly<Record<string, string>> = {}) {
   const unique = new Map<string, { url: string; lastModified?: string }>();
   for (const page of pages) {

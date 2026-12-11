@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { publicPageUrl, buildMarketingSitemap } from '../src/lib/public-seo.ts';
+import { publicPageUrl, buildMarketingSitemap, marketingPageDescription } from '../src/lib/public-seo.ts';
 import { prioritizeTotalLossOnHomepage } from '../src/lib/home-service-priority.ts';
 
 test('canonical URLs point to the public host with the production slash convention',()=>{
@@ -47,4 +47,15 @@ test('sitemap reflects dated frontend changes while preserving newer CMS updates
  assert.equal(entries[2].url,'https://www.rfautogroup.com/icbc-offer-too-low');
  assert.equal(buildMarketingSitemap([{uri:'/vehicle-write-off',modified:'2026-12-15'}],updates)[0].lastModified,'2026-12-15');
  assert.deepEqual(buildMarketingSitemap([{uri:'/vehicle-write-off',modified:'bad'}],{'/vehicle-write-off':'invalid'}),[{url:'https://www.rfautogroup.com/vehicle-write-off'}]);
+});
+
+
+test('supporting-page descriptions preserve CMS edits and stay scoped to the intended pages',()=>{
+ const descriptions=['/about/','/reviews','/faq/','/contact'].map(uri=>marketingPageDescription(uri));
+ assert.ok(descriptions.every(description=>typeof description==='string'&&description.length>=70&&description.length<=160));
+ assert.equal(new Set(descriptions).size,4);
+ assert.equal(marketingPageDescription('/about','  Owner-written description.  '),'Owner-written description.');
+ assert.equal(marketingPageDescription('/contact/','  '),marketingPageDescription('/contact'));
+ assert.equal(marketingPageDescription('/unrelated-page'),undefined);
+ assert.equal(marketingPageDescription('/vehicle-write-off'),undefined);
 });
