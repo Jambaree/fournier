@@ -8,6 +8,7 @@ import PrivateDocumentUpload from "./PrivateDocumentUpload";
 import { parseDocumentSession, parseDocumentLink, type DocumentUploadSession } from "@/lib/private-documents";
 import { getVehicleFieldMap, getEnquiryVehicleFieldMap, ENQUIRY_VIN_FIELD, prepareEnquiryVehicleData } from "@/lib/vehicle-form-fields";
 import { useForm, useWatch } from "react-hook-form";
+import { trackSuccessfulIcbcEnquiry } from "@/lib/analytics";
 import type { GravityForm, GravityFormField } from "@/lib/gravity-forms";
 
 declare global {
@@ -197,7 +198,8 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
         result = await res.json();
       }
 
-      if (result.is_valid) {
+      if (result.is_valid === true) {
+        trackSuccessfulIcbcEnquiry(form.id, data.input_1, result.is_valid);
         setShowIcbcNextSteps(totalLossEnquiry && form.id === 8 && data.input_1 === "ICBC Total Loss Offer Review");
         setUploadSession(parseDocumentSession(result.document_upload));
         setUploadUnavailable(result.document_upload_unavailable === true);
