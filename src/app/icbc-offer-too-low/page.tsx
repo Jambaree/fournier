@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ICBC_GUIDE_PATH, ICBC_GUIDE_SEO, ICBC_GUIDE_UPDATED_AT } from "@/lib/icbc-guide";
+import { ICBC_TOTAL_LOSS_POST_PATH } from "@/lib/icbc-total-loss-post";
 import { publicPageUrl } from "@/lib/public-seo";
 
 const url = publicPageUrl(ICBC_GUIDE_PATH);
@@ -76,6 +77,7 @@ export default function IcbcOfferGuide() {
       <aside aria-labelledby="prepare-enquiry">
         <h2 id="prepare-enquiry" className="text-2xl font-bold leading-snug text-slate-950">Ready to ask for a review?</h2>
         <p className="mt-4 leading-7">Have your ICBC offer, valuation report and supporting vehicle records ready. Tell us what concerns you and whether ICBC has given you a response date. You can upload supporting documents privately on our website after submitting your enquiry.</p>
+        <p className="mt-3 leading-7">Still getting oriented? <Link className="font-semibold underline underline-offset-4" href={ICBC_TOTAL_LOSS_POST_PATH}>Start with five practical steps after an ICBC total loss</Link>.</p>
         <p className="mt-3 leading-7">Start on our <Link className="font-semibold underline underline-offset-4" href={requestUrl}>ICBC total-loss review form</Link>, or call <a className="font-semibold underline underline-offset-4" href="tel:+17789082804">778-908-2804</a>.</p>
       </aside>
     </article>

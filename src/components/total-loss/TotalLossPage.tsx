@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ICBC_TOTAL_LOSS_POST_PATH } from "@/lib/icbc-total-loss-post";
 import { ICBC_GUIDE_PATH } from "@/lib/icbc-guide";
 
 const benefits = [
@@ -111,6 +112,7 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
             <li>Pre-loss photographs and relevant condition or maintenance records.</li>
             <li>Comparable listings you believe deserve consideration.</li>
           </ul>
+          <p className="mt-5 leading-7">New to the process? <Link href={ICBC_TOTAL_LOSS_POST_PATH} className="font-semibold text-sky-800 underline underline-offset-4">Read our five first steps after an ICBC write-off</Link>.</p>
           <p className="mt-5 leading-7"><Link href={ICBC_GUIDE_PATH} className="font-semibold text-sky-800 underline underline-offset-4">ICBC offer too low? Use our valuation checklist</Link> to see which details and records are worth checking.</p>
           <p className="mt-5 text-sm leading-6 text-slate-600">Start with an enquiry below. Please do not paste claim numbers, payment information or personal documents into the website form. We will explain how to provide supporting records.</p>
         </aside>
