@@ -143,7 +143,7 @@ export default async function Page({ params }: Props) {
         {blocks && blocks.length > 0 ? (
           <BlockRenderer
             blocks={blocks}
-            heroLayout={uri === "/vehicle-appraisal-services/" ? "split" : undefined}
+            heroLayout={uri === "/vehicle-appraisal-services/" || uri === "/vehicle-valuations/pst-vehicle-appraisals/" ? "split" : undefined}
             intakeLinksEnabled={uri === "/vehicle-appraisal-services/" && intakeReady}
           />
         ) : (
