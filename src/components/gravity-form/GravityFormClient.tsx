@@ -33,6 +33,9 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
   const [submitted, setSubmitted] = useState(false);
   const [reviewPreference, setReviewPreference] = useState("");
   const preferenceId = useId();
+  const deadlineId = useId();
+  const [responseDeadline, setResponseDeadline] = useState("");
+  const [showIcbcNextSteps, setShowIcbcNextSteps] = useState(false);
   const vehicleLookupId = useId();
   useEffect(() => {
     if (!totalLossEnquiry) return;
@@ -69,6 +72,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
       frame = requestAnimationFrame(() => {
         setUploadSession(session);
         setSubmitted(true);
+        setShowIcbcNextSteps(!!session);
         setUploadUnavailable(false);
         setConfirmationMessage(session
           ? "<p>Your enquiry is already saved. You can add supporting documents below.</p>"
@@ -138,6 +142,9 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
     if (totalLossEnquiry && data.input_1 === initialValues?.input_1 && reviewPreference) {
       data.input_11 = `Review preference: ${reviewPreference}\n\n${data.input_11 || ""}`.trim();
     }
+    if (totalLossEnquiry && form.id === 8 && data.input_1 === "ICBC Total Loss Offer Review" && responseDeadline) {
+      data.input_11 = `ICBC response deadline supplied by customer: ${responseDeadline}\n\n${data.input_11 || ""}`.trim();
+    }
     setError("");
     setServerErrors({});
     if (!acceptingSubmissions) {
@@ -191,6 +198,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
       }
 
       if (result.is_valid) {
+        setShowIcbcNextSteps(totalLossEnquiry && form.id === 8 && data.input_1 === "ICBC Total Loss Offer Review");
         setUploadSession(parseDocumentSession(result.document_upload));
         setUploadUnavailable(result.document_upload_unavailable === true);
         setSubmitted(true);
@@ -224,6 +232,16 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
       />
       {uploadSession && <PrivateDocumentUpload session={uploadSession} />}
       {uploadUnavailable && <p role="status" className="mt-4 rounded border border-slate-300 bg-white p-5 text-slate-900">Your enquiry is saved, but document uploads are temporarily unavailable. Please reply to your acknowledgement email or call 778-908-2804 for help sending documents. You do not need to submit another enquiry.</p>}
+      {showIcbcNextSteps && <section aria-labelledby={`${preferenceId}-next-steps`} className="mt-6 rounded-md border border-sky-200 bg-white p-5 text-slate-900">
+        <h3 id={`${preferenceId}-next-steps`} className="text-xl font-bold">What happens next</h3>
+        {uploadSession && <p className="mt-2 font-semibold">Your reference: {uploadSession.reference}</p>}
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-base leading-7">
+          <li>Look for our acknowledgement email. If it is missing, check your junk folder or contact us below.</li>
+          <li>{uploadSession ? "Use the private upload form for your ICBC offer and valuation report. Documents are optional at this stage." : "Keep your ICBC offer and valuation report ready. Contact us for help arranging document submission."}</li>
+          <li>We will review your enquiry and contact you to agree the next step, scope and fee before paid work begins.</li>
+        </ol>
+        <p className="mt-3 leading-7">Have an ICBC response deadline? Call <a href="tel:+17789082804" className="font-semibold underline">778-908-2804</a> if it is close. For updates or help, email <a href={`mailto:info@rfautogroup.com?subject=${encodeURIComponent(`ICBC total-loss enquiry${uploadSession ? ` — ${uploadSession.reference}` : ""}`)}`} className="break-words font-semibold underline">info@rfautogroup.com</a>{uploadSession ? ` and quote ${uploadSession.reference}.` : "."}</p>
+      </section>}
       </div>
     );
   }
@@ -275,6 +293,11 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
           const serverError = serverErrors[name];
           return (
             <Fragment key={field.id}>
+              {showReviewPreference && String(field.id) === "11" && <div>
+                <label htmlFor={deadlineId} className={labelClasses}>ICBC response deadline (optional)</label>
+                <input id={deadlineId} name="icbc_response_deadline" type="date" value={responseDeadline} onChange={event => setResponseDeadline(event.target.value)} aria-describedby={`${deadlineId}-help`} className={inputClasses} />
+                <p id={`${deadlineId}-help`} className="mt-2 text-sm leading-6 text-slate-600">If ICBC has given you a date to respond, include it here. If it is close, call <a href="tel:+17789082804" className="font-semibold underline">778-908-2804</a>.</p>
+              </div>}
               {enquiryVehicleFields?.year === name && <div className="space-y-4 border-t border-slate-200 pt-5">
                 <div>
                   <label htmlFor={vehicleLookupId} className={labelClasses}>VIN or serial number (optional)</label>
