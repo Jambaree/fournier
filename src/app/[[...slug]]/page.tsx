@@ -1,10 +1,12 @@
 import { isIntakeAcceptingSubmissions } from "@/lib/intake-readiness";
 import { getAppraisalServiceForPath, getServiceRequestUrl } from "@/lib/appraisal-services";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { getPageByUri, getAllPages, type AcfButton } from "@/lib/wordpress";
 import BlockRenderer from "@/components/blocks/BlockRenderer";
 import YoastHead from "@/components/seo/YoastHead";
+import TotalLossGuideLink from "@/components/total-loss/TotalLossGuideLink";
 import TotalLossPage from "@/components/total-loss/TotalLossPage";
 import GravityFormBlock from "@/components/gravity-form/GravityFormBlock";
 import { prioritizeTotalLossOnHomepage } from "@/lib/home-service-priority";
@@ -32,7 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const seo = page.seo;
   const isTotalLoss = uri === "/vehicle-write-off/";
   const title = isTotalLoss ? TOTAL_LOSS_SEO.title : seo?.title || page.title;
-  const description = isTotalLoss ? TOTAL_LOSS_SEO.description : seo?.metaDesc || undefined;
+  const description = isTotalLoss ? TOTAL_LOSS_SEO.description : seo?.metaDesc
+    || (uri === "/" ? "Independent ICBC total-loss offer reviews and vehicle appraisals in BC. Compare services and request an appraisal from Fournier Auto Group." : undefined);
   const canonical = publicPageUrl(uri);
 
   return {
@@ -87,7 +90,7 @@ export default async function Page({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <TotalLossPage enquiryForm={formId
         ? <GravityFormBlock formId={formId} compact selectedService="total-loss" />
-        : <p className="leading-7">Please <a className="font-bold text-sky-800 underline" href="/contact">contact us about your ICBC offer</a> or call <a className="font-bold text-sky-800 underline" href="tel:+17789082804">778-908-2804</a>.</p>} />
+        : <p className="leading-7">Please <Link className="font-bold text-sky-800 underline" href="/contact">contact us about your ICBC offer</Link> or call <a className="font-bold text-sky-800 underline" href="tel:+17789082804">778-908-2804</a>.</p>} />
     </>;
   }
 
@@ -159,6 +162,7 @@ export default async function Page({ params }: Props) {
             </div>
           </section>
         )}
+        {["/faq/", "/vehicle-appraisal-services/"].includes(uri) && <TotalLossGuideLink />}
       </main>
     </>
   );

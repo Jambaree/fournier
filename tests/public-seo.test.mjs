@@ -34,3 +34,17 @@ test('homepage promotion preserves the rebuilt hero, artwork and secondary servi
  assert.equal(prioritizeTotalLossOnHomepage(result),result);
  assert.equal(prioritizeTotalLossOnHomepage('<section>Unrelated CMS content</section>'),'<section>Unrelated CMS content</section>');
 });
+
+test('sitemap reflects dated frontend changes while preserving newer CMS updates',()=>{
+ const updates={'/vehicle-write-off':'2026-12-11'};
+ const entries=buildMarketingSitemap([
+  {uri:'/vehicle-write-off/',modified:'2026-12-08T20:36:11Z'},
+  {uri:'/faq/',modified:'2026-12-05'},
+  {uri:'/icbc-offer-too-low',modified:'2026-12-11'},
+ ],updates);
+ assert.equal(entries[0].lastModified,'2026-12-11');
+ assert.equal(entries[1].lastModified,'2026-12-05');
+ assert.equal(entries[2].url,'https://www.rfautogroup.com/icbc-offer-too-low');
+ assert.equal(buildMarketingSitemap([{uri:'/vehicle-write-off',modified:'2026-12-15'}],updates)[0].lastModified,'2026-12-15');
+ assert.deepEqual(buildMarketingSitemap([{uri:'/vehicle-write-off',modified:'bad'}],{'/vehicle-write-off':'invalid'}),[{url:'https://www.rfautogroup.com/vehicle-write-off'}]);
+});

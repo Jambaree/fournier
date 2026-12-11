@@ -16,12 +16,14 @@ export const TOTAL_LOSS_SEO = {
   description: "Is your ICBC write-off offer fair? Get an independent vehicle valuation review in BC. File reviews from $150 plus tax, with written opinions and formal reports available.",
 };
 
-export function buildMarketingSitemap(pages: { uri: string; modified?: string }[]) {
+export function buildMarketingSitemap(pages: { uri: string; modified?: string }[], contentUpdates: Readonly<Record<string, string>> = {}) {
   const unique = new Map<string, { url: string; lastModified?: string }>();
   for (const page of pages) {
     if (!isMarketingPage(page.uri)) continue;
     const url = publicPageUrl(page.uri);
-    const modified = page.modified && !Number.isNaN(Date.parse(page.modified)) ? page.modified : undefined;
+    const candidates = [page.modified, contentUpdates[new URL(url).pathname]]
+      .filter((value): value is string => !!value && Number.isFinite(Date.parse(value)));
+    const modified = candidates.sort((a, b) => Date.parse(b) - Date.parse(a))[0];
     const previous = unique.get(url);
     if (!previous || (modified && (!previous.lastModified || Date.parse(modified) > Date.parse(previous.lastModified)))) {
       unique.set(url, { url, ...(modified ? { lastModified: modified } : {}) });
