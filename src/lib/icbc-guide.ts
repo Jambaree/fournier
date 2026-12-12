@@ -8,7 +8,7 @@ export const ICBC_GUIDE_SEO = {
 // Dates change only when the page's content, links or structured data change.
 // WordPress changes after these dates still take precedence in the sitemap.
 export const MARKETING_CONTENT_UPDATES: Readonly<Record<string, string>> = {
-  "/vehicle-write-off": ICBC_GUIDE_UPDATED_AT,
+  "/vehicle-write-off": "2026-12-12",
   "/vehicle-appraisal-services": ICBC_GUIDE_UPDATED_AT,
   "/faq": ICBC_GUIDE_UPDATED_AT,
   "/contact": "2026-12-11",

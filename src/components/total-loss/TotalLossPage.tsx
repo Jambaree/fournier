@@ -53,6 +53,31 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
         </div>
       </section>
 
+      <nav aria-label="ICBC review quick actions" className="sticky top-0 z-30 border-y border-sky-200 bg-white px-4 py-2 shadow-sm md:hidden">
+        <div className="mx-auto flex max-w-xl gap-2">
+          <a href="#request-write-off-review" className="inline-flex min-h-12 flex-1 items-center justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Enquire about my offer</a>
+          <a href="tel:+17789082804" aria-label="Call Rob on 778-908-2804" className="inline-flex min-h-12 items-center justify-center rounded-md border border-slate-400 px-4 py-2 text-sm font-bold text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700">Call Rob</a>
+        </div>
+      </nav>
+
+      <section className="scroll-mt-20 border-y border-sky-100 bg-sky-50 py-10 sm:py-12" aria-labelledby="appraisal-expertise">
+        <div className="mx-auto max-w-6xl px-6">
+          <p className="text-sm font-bold uppercase tracking-widest text-sky-800">Your appraiser · Rob Fournier</p>
+          <h2 id="appraisal-expertise" className="mt-3 max-w-3xl text-3xl font-bold leading-tight text-slate-950">The appraiser other appraisers call for difficult files</h2>
+          <p className="mt-4 max-w-3xl leading-7">Rob receives ICBC total-loss referrals from other appraisers and is brought into files where valuation questions remain difficult or unresolved. The same evidence-based approach applies to an initial offer review: check the vehicle details, examine the market evidence and explain what the records support.</p>
+          <p className="mt-4 max-w-3xl leading-7">A review may confirm the existing offer or identify support for a different value. We explain the reasoning and limitations so you can decide on a proportionate next step.</p>
+          <p className="mt-4 max-w-3xl leading-7"><strong>Outside British Columbia?</strong> We also assist with vehicle appraisal enquiries in other Canadian provinces and U.S. states. Tell us where the vehicle and claim are located so we can confirm the appropriate scope of work.</p>
+          <figure className="mt-7 max-w-3xl rounded-xl border border-sky-200 bg-white p-6">
+            <blockquote className="text-xl font-medium leading-8 text-slate-950">“Once I reached out, Rob was quick to respond and explained my options in detail.”</blockquote>
+            <figcaption className="mt-4 text-sm leading-6 text-slate-600">Sim R · Total-loss customer (excerpt). <a href="https://www.google.com/maps?cid=1114963239738000036" className="font-semibold text-sky-800 underline underline-offset-4">Read customer reviews</a></figcaption>
+          </figure>
+          <div className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
+            <Link href="/about" className="inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-4">Rob’s background and published case references</Link>
+            <Link href="/law-firm-resources" className="inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-4">Referring a client? Information for lawyers and appraisers</Link>
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-6 py-12 sm:py-16" aria-labelledby="evidence-title">
         <div className="max-w-3xl">
           <h2 id="evidence-title" className="text-3xl font-bold leading-tight text-slate-950">A stronger valuation starts with evidence</h2>
@@ -63,18 +88,6 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
         </div>
       </section>
 
-      <section className="border-y border-sky-100 bg-sky-50 py-10 sm:py-12" aria-labelledby="appraisal-expertise">
-        <div className="mx-auto max-w-6xl px-6">
-          <p className="text-sm font-bold uppercase tracking-widest text-sky-800">Your appraiser · Rob Fournier</p>
-          <h2 id="appraisal-expertise" className="mt-3 max-w-3xl text-3xl font-bold leading-tight text-slate-950">Independent judgment when a valuation needs a closer look</h2>
-          <p className="mt-4 max-w-3xl leading-7">Rob receives ICBC total-loss referrals from other appraisers and is brought into files where valuation questions remain difficult or unresolved. The same evidence-based approach applies to an initial offer review: check the vehicle details, examine the market evidence and explain what the records support.</p>
-          <p className="mt-4 max-w-3xl leading-7">A review may confirm the existing offer or identify support for a different value. We explain the reasoning and limitations so you can decide on a proportionate next step.</p>
-          <div className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
-            <Link href="/about" className="inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-4">Rob’s background and published case references</Link>
-            <Link href="/law-firm-resources" className="inline-flex min-h-11 items-center font-semibold text-sky-800 underline underline-offset-4">Referring a client? Information for lawyers and appraisers</Link>
-          </div>
-        </div>
-      </section>
 
       <section id="review-options" className="scroll-mt-8 bg-slate-50 py-12 sm:py-16" aria-labelledby="options-title">
         <div className="mx-auto max-w-6xl px-6">
@@ -126,12 +139,13 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
         </div>
       </section>
 
-      <section id="request-write-off-review" className="scroll-mt-8 bg-sky-50 py-12 sm:py-16" aria-labelledby="request-title">
+      <section id="request-write-off-review" className="scroll-mt-24 bg-sky-50 py-12 sm:py-16" aria-labelledby="request-title">
         <div className="mx-auto grid max-w-6xl gap-9 px-6 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
             <h2 id="request-title" className="text-3xl font-bold leading-tight text-slate-950">Request your ICBC offer review</h2>
-            <p className="mt-4 leading-7">Tell us about your vehicle and why the offer concerns you. We will discuss the appropriate level of service and fee before proceeding.</p>
+            <p className="mt-4 leading-7">Start with your name, email and the question you want help with. Add vehicle details if you have them handy. We will discuss the appropriate level of service and fee before proceeding.</p>
             <p className="mt-4 leading-7">Submitting an enquiry does not book or pay for a report.</p>
+            <p className="mt-4 leading-7">After sending, you can add supporting documents privately on this website. You do not need to gather everything before getting in touch.</p>
             <a className={`${actionClass} mt-6 border border-slate-400 bg-white text-slate-900 hover:bg-sky-100`} href="tel:+17789082804">Prefer to talk? 778-908-2804</a>
           </div>
           <div className="rounded-xl border border-sky-200 bg-white p-5 sm:p-8">{enquiryForm}</div>

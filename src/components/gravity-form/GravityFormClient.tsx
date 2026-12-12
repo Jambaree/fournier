@@ -58,6 +58,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const fileInputsRef = useRef<Map<string, FileList | null>>(new Map());
   const recaptchaReady = useRef(false);
+  const optionalVehicleRef = useRef<HTMLDetailsElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
 
@@ -86,6 +87,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
   }, [totalLossEnquiry]);
 
   useEffect(() => {
+    if (Object.keys(serverErrors).length && optionalVehicleRef.current) optionalVehicleRef.current.open = true;
     if (error) feedbackRef.current?.focus();
   }, [error, serverErrors]);
 
@@ -255,6 +257,55 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
     (f) => f.visibility !== "hidden" && f.type !== "hidden" && f.type !== "captcha"
   );
 
+  const optionalVehicleNames = new Set(enquiryVehicleFields ? Object.values(enquiryVehicleFields) : []);
+  const optionalVehicleFields = showReviewPreference ? visibleFields.filter(field => !field.isRequired && (optionalVehicleNames.has(`input_${field.id}`) || /^mileage(?:\b|$)/i.test(field.label))) : [];
+  const primaryFields = visibleFields.filter(field => !optionalVehicleFields.includes(field));
+  const renderField = (field: GravityFormField) => {
+    const name = `input_${field.id}`;
+    const clientError = errors[name]?.message as string;
+    const serverError = serverErrors[name];
+    return (
+      <Fragment key={field.id}>
+        {showReviewPreference && String(field.id) === "11" && <div>
+          <label htmlFor={deadlineId} className={labelClasses}>ICBC response deadline (optional)</label>
+          <input id={deadlineId} name="icbc_response_deadline" type="date" value={responseDeadline} onChange={event => setResponseDeadline(event.target.value)} aria-describedby={`${deadlineId}-help`} className={inputClasses} />
+          <p id={`${deadlineId}-help`} className="mt-2 text-sm leading-6 text-slate-600">If ICBC has given you a date to respond, include it here. If it is close, call <a href="tel:+17789082804" className="font-semibold underline">778-908-2804</a>.</p>
+        </div>}
+        {enquiryVehicleFields?.year === name && <div className="space-y-4 border-t border-slate-200 pt-5">
+          <div>
+            <label htmlFor={vehicleLookupId} className={labelClasses}>VIN or serial number (optional)</label>
+            <input id={vehicleLookupId} type="text" {...register(ENQUIRY_VIN_FIELD)} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={50} className={inputClasses} aria-describedby={`${vehicleLookupId}-help`} />
+            <p id={`${vehicleLookupId}-help`} className="mt-2 text-sm leading-6 text-slate-600">A VIN can help identify your vehicle. Leave this blank if it is not handy.</p>
+          </div>
+          <VehicleVinLookup fields={enquiryVehicleFields} control={control} getValues={getValues} setValue={setValue} setFocus={setFocus} disabled={isSubmitting} />
+          <VehicleDropdowns fields={enquiryVehicleFields} control={control} listId={vehicleLookupId} />
+        </div>}
+        <FormField
+          field={showReviewPreference && !field.isRequired && !/optional/i.test(field.label) ? { ...field, label: `${field.label} (optional)` } : field}
+          listId={enquiryVehicleFields && name === enquiryVehicleFields.year ? `${vehicleLookupId}-year`
+            : enquiryVehicleFields && name === enquiryVehicleFields.make ? `${vehicleLookupId}-make`
+            : enquiryVehicleFields && name === enquiryVehicleFields.model ? `${vehicleLookupId}-model` : undefined}
+          register={register}
+          error={clientError || serverError}
+          errors={errors}
+          serverErrors={serverErrors}
+          fileInputsRef={fileInputsRef}
+          uploadsEnabled={acceptingSubmissions}
+        />
+        {vehicleFields?.vin === name && (
+          <VehicleVinLookup
+            fields={vehicleFields}
+            control={control}
+            getValues={getValues}
+            setValue={setValue}
+            setFocus={setFocus}
+            disabled={isSubmitting}
+          />
+        )}
+      </Fragment>
+    );
+  };
+
   return (
     <div className="w-full">
       {heading && (
@@ -278,6 +329,7 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
           <p>{error}</p>
           <p className="mt-2">Your details are still here. If you cannot send the form, call <a href="tel:+17789082804" className="font-bold underline">778-908-2804</a>.</p>
         </div>}
+        {primaryFields.map(renderField)}
         {showReviewPreference && <div>
           <label htmlFor={preferenceId} className={labelClasses}>Review preference (optional)</label>
           <select id={preferenceId} name="review_preference" className={inputClasses.replace("appearance-none", "appearance-auto")} value={reviewPreference} onChange={(event) => setReviewPreference(event.target.value)} aria-describedby={`${preferenceId}-help`}>
@@ -289,59 +341,20 @@ export default function GravityFormClient({ form, heading, acceptingSubmissions 
           {reviewPreference && <p role="status" className="mt-2 text-sm font-semibold leading-6 text-slate-800">{reviewPreference === "File review" ? "$150 plus tax" : reviewPreference === "Written opinion & comparables" ? "$250 plus tax" : "From $500 plus tax; final scope and quote agreed first."}</p>}
           <p id={`${preferenceId}-help`} className="mt-2 text-sm leading-6 text-slate-600">This is a preference, not a booking. We will agree the scope and fee with you before paid work begins.</p>
         </div>}
-        {visibleFields.map((field) => {
-          const name = `input_${field.id}`;
-          const clientError = errors[name]?.message as string;
-          const serverError = serverErrors[name];
-          return (
-            <Fragment key={field.id}>
-              {showReviewPreference && String(field.id) === "11" && <div>
-                <label htmlFor={deadlineId} className={labelClasses}>ICBC response deadline (optional)</label>
-                <input id={deadlineId} name="icbc_response_deadline" type="date" value={responseDeadline} onChange={event => setResponseDeadline(event.target.value)} aria-describedby={`${deadlineId}-help`} className={inputClasses} />
-                <p id={`${deadlineId}-help`} className="mt-2 text-sm leading-6 text-slate-600">If ICBC has given you a date to respond, include it here. If it is close, call <a href="tel:+17789082804" className="font-semibold underline">778-908-2804</a>.</p>
-              </div>}
-              {enquiryVehicleFields?.year === name && <div className="space-y-4 border-t border-slate-200 pt-5">
-                <div>
-                  <label htmlFor={vehicleLookupId} className={labelClasses}>VIN or serial number (optional)</label>
-                  <input id={vehicleLookupId} type="text" {...register(ENQUIRY_VIN_FIELD)} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={50} className={inputClasses} aria-describedby={`${vehicleLookupId}-help`} />
-                  <p id={`${vehicleLookupId}-help`} className="mt-2 text-sm leading-6 text-slate-600">A VIN can help identify your vehicle. Leave this blank if it is not handy.</p>
-                </div>
-                <VehicleVinLookup fields={enquiryVehicleFields} control={control} getValues={getValues} setValue={setValue} setFocus={setFocus} disabled={isSubmitting} />
-                <VehicleDropdowns fields={enquiryVehicleFields} control={control} listId={vehicleLookupId} />
-              </div>}
-              <FormField
-                field={field}
-                listId={enquiryVehicleFields && name === enquiryVehicleFields.year ? `${vehicleLookupId}-year`
-                  : enquiryVehicleFields && name === enquiryVehicleFields.make ? `${vehicleLookupId}-make`
-                  : enquiryVehicleFields && name === enquiryVehicleFields.model ? `${vehicleLookupId}-model` : undefined}
-                register={register}
-                error={clientError || serverError}
-                errors={errors}
-                serverErrors={serverErrors}
-                fileInputsRef={fileInputsRef}
-                uploadsEnabled={acceptingSubmissions}
-              />
-              {vehicleFields?.vin === name && (
-                <VehicleVinLookup
-                  fields={vehicleFields}
-                  control={control}
-                  getValues={getValues}
-                  setValue={setValue}
-                  setFocus={setFocus}
-                  disabled={isSubmitting}
-                />
-              )}
-            </Fragment>
-          );
-        })}
+        {optionalVehicleFields.length > 0 && <details ref={optionalVehicleRef} className="rounded-lg border border-slate-300 p-4">
+          <summary className="min-h-11 cursor-pointer font-bold leading-7 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700">Add vehicle details or look up a VIN (optional)</summary>
+          <p className="mt-2 text-sm leading-6 text-slate-600">You can send your enquiry without these details. If you add a VIN, check and correct the vehicle information before sending.</p>
+          <div className="mt-4 space-y-4">{optionalVehicleFields.map(renderField)}</div>
+        </details>}
 
         <button
           type="submit"
           disabled={isSubmitting || !acceptingSubmissions}
           className="min-h-12 w-full rounded-md bg-slate-900 px-6 py-3 text-base font-bold text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700 disabled:opacity-50 sm:w-auto"
         >
-          {isSubmitting ? "Submitting..." : form.button?.text || "Submit"}
+          {isSubmitting ? "Submitting..." : showReviewPreference ? "Send my ICBC enquiry" : form.button?.text || "Submit"}
         </button>
+        {showReviewPreference && <p className="text-sm leading-6 text-slate-600">No payment is taken here. We will contact you to agree the scope and fee.</p>}
         {isSubmitting && <p role="status" className="text-sm text-slate-600">Sending your enquiry. Please keep this page open.</p>}
       </form>
     </div>
