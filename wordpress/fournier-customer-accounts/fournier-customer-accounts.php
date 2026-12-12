@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Fournier Customer Accounts
  * Description: Customer registration with administrator approval and private website sessions. No automatic access to existing enquiries or documents.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires PHP: 8.2
  * Update URI: false
  */
@@ -60,12 +60,14 @@ final class Fournier_Customer_Accounts {
     static function register($r){
         $email=strtolower(trim((string)$r->get_param('email')));$name=sanitize_text_field((string)$r->get_param('name'));
         if(!is_email($email)||strlen($email)>254||strlen($name)<2||strlen($name)>120)return new WP_Error('invalid','Enter your name and a valid email address.',['status'=>400]);
-        $message='If this email can be used, your account request has been received. Fournier must approve access before you can sign in. Check your email for the next step.';
+        $message='If this email can be used, your account request has been received. Fournier must approve access before you can sign in. If approved, you will receive one email to set your password.';
         if(email_exists($email))return self::response(['message'=>$message]);
         $id=wp_insert_user(['user_login'=>'customer_'.bin2hex(random_bytes(12)),'user_email'=>$email,'display_name'=>$name,'user_pass'=>wp_generate_password(64,true,true),'role'=>self::PENDING]);
         if(is_wp_error($id))return self::response(['message'=>$message]);
         update_user_meta($id,self::META,1);update_user_meta($id,self::STATUS,'pending');
-        wp_mail($email,'Your Fournier customer account request',"We received your customer account request. Rob must approve access before you can sign in. If approved, you will receive an email to set your password.\n\nAn account request does not book or pay for appraisal work.\n\nIf you did not request an account, no action is needed. Contact info@rfautogroup.com if you need help.");
+        // The on-screen confirmation replaces a customer acknowledgement email.
+        // Suppress a self-notification when the customer is the approval inbox.
+        if($email!=='info@rfautogroup.com')
         wp_mail('info@rfautogroup.com','Customer account approval requested',"A customer account request is awaiting review.\n\nReview it in WordPress: ".admin_url('tools.php?page=fournier-customer-accounts')."\n\nApproving an account does not grant access to any existing enquiry or document.");
         return self::response(['message'=>$message]);
     }

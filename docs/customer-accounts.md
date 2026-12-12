@@ -2,7 +2,7 @@
 
 Customer login: `/customer-login`. Signed-in welcome area: `/customer-account`.
 
-Anyone may request an account with their name/email. WordPress creates a customer with no staff capabilities and pending status. Requests require the existing reCAPTCHA v3 verification and explicit account consent. Rob reviews requests in **WordPress → Tools → Customer accounts**. Approval sends a single-use WordPress password-setup link to the customer's email. Completing that link verifies their email. Pending and suspended accounts cannot log in. Approval can be suspended immediately.
+Anyone may request an account with their name/email. WordPress creates a customer with no staff capabilities and pending status. Requests require the existing reCAPTCHA v3 verification and explicit account consent. Rob reviews requests in **WordPress → Tools → Customer accounts**. Signup confirmation is shown on screen; no acknowledgement email is sent to the customer. One approval alert goes to info@rfautogroup.com for other customers; self-notification is suppressed when the customer uses that inbox. Approval sends a single-use WordPress password-setup link to the customer's email. Completing that link verifies their email. Pending and suspended accounts cannot log in. Approval can be suspended immediately.
 
 This release provides account request, approval, email verification, password setup/recovery, sign-in and sign-out. **It does not automatically attach or expose existing enquiries or documents, and it is not a case-management portal.** Customers can use the existing enquiry and private upload flow. Linking files and customer downloads is a separate feature requiring explicit file ownership checks.
 
