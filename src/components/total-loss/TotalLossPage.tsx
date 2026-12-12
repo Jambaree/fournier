@@ -113,6 +113,7 @@ export default function TotalLossPage({ enquiryForm }: { enquiryForm: ReactNode 
             <li>Comparable listings you believe deserve consideration.</li>
           </ul>
           <p className="mt-5 leading-7">New to the process? <Link href={ICBC_TOTAL_LOSS_POST_PATH} className="font-semibold text-sky-800 underline underline-offset-4">Read our five first steps after an ICBC write-off</Link>.</p>
+          <p className="mt-3 leading-7">Considering paid help? <Link href="/is-an-icbc-total-loss-appraisal-worth-it" className="font-semibold text-sky-800 underline underline-offset-4">Find out when an independent ICBC appraisal is worth the cost</Link>.</p>
           <p className="mt-5 leading-7"><Link href={ICBC_GUIDE_PATH} className="font-semibold text-sky-800 underline underline-offset-4">ICBC offer too low? Use our valuation checklist</Link> to see which details and records are worth checking.</p>
           <p className="mt-5 text-sm leading-6 text-slate-600">Start with an enquiry below. Please do not paste claim numbers, payment information or personal documents into the website form. We will explain how to provide supporting records.</p>
         </aside>

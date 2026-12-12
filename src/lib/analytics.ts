@@ -7,6 +7,7 @@ const PUBLIC_PAGES: Readonly<Record<string, { title: string; group: string }>> =
   "/vehicle-write-off": { title: "ICBC total-loss offer review", group: "icbc_total_loss" },
   "/icbc-offer-too-low": { title: "ICBC low-offer valuation checklist", group: "icbc_total_loss" },
   "/icbc-total-loss-what-to-do-next": { title: "ICBC total loss: what to do next", group: "icbc_total_loss" },
+  "/is-an-icbc-total-loss-appraisal-worth-it": { title: "Is an ICBC appraisal worth the cost?", group: "icbc_total_loss" },
   "/contact": { title: "Contact Fournier Auto Group", group: "contact" },
   "/about": { title: "About Fournier Auto Group", group: "about" },
   "/reviews": { title: "Fournier client reviews", group: "reviews" },

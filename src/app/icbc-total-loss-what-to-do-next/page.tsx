@@ -67,6 +67,7 @@ export default function IcbcTotalLossPost() {
           <p className="mt-4 leading-7">You may need an explanation of the offer, a written opinion with comparables, or a formal appraisal report. Start by discussing the question you need answered. You do not necessarily need to begin with a formal report.</p>
           <p className="mt-3 leading-7">An independent review may support the existing offer or identify evidence for a different value. The purpose is to help you make an informed decision; a higher settlement is not guaranteed.</p>
           <p className="mt-3 leading-7"><Link href="/vehicle-write-off#review-options" className={textLink}>Compare our ICBC offer-review services and fees</Link>.</p>
+          <p className="mt-3 leading-7">Considering paid help? <Link href="/is-an-icbc-total-loss-appraisal-worth-it" className="font-semibold text-sky-800 underline underline-offset-4">Find out when an independent ICBC appraisal is worth the cost</Link>.</p>
         </section>
         <aside aria-labelledby="icbc-process" className="border-l-4 border-sky-600 pl-5">
           <h2 id="icbc-process" className="text-xl font-bold text-slate-950">Questions about the dispute process?</h2>
