@@ -20,6 +20,7 @@ const NAV_ITEMS = [
   },
   { title: "CONTACT", url: "/contact/", children: [] },
   { title: "FAQ", url: "/faq/", children: [] },
+  { title: "CUSTOMER LOGIN", url: "/customer-login", children: [] },
 ];
 
 export default function Header() {

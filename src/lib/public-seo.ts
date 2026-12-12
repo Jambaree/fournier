@@ -7,7 +7,7 @@ export function publicPageUrl(uri: string): string {
 
 export function isMarketingPage(uri: string): boolean {
   const path = new URL(uri, PUBLIC_SITE_URL).pathname.replace(/\/+$/, "");
-  return !["/footer", "/request-appraisal"].includes(path)
+  return !["/footer", "/request-appraisal", "/customer-login", "/customer-account"].includes(path)
     && !/^\/(?:test-form|portal-preview|api)(?:\/|$)/.test(path);
 }
 
