@@ -103,7 +103,7 @@ export default async function Page({ params }: Props) {
   if (uri === "/faq/") {
     // Historical ICBC recovery testimonials do not describe current crash coverage.
     const blocks = (page.blocks || []).filter(block => block.__typename !== "reviews");
-    const split = blocks[0]?.__typename === "hero" ? 1 : 0;
+    const split = ["hero", "content"].includes(blocks[0]?.__typename) ? 1 : 0;
     return <main><BlockRenderer blocks={blocks.slice(0, split)} /><DepreciationFaq /><BlockRenderer blocks={blocks.slice(split)} /><TotalLossGuideLink /></main>;
   }
 
