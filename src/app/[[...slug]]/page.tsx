@@ -1,3 +1,5 @@
+import DepreciationFaq from "@/components/depreciation/DepreciationFaq";
+import AcceleratedDepreciationPage from "@/components/depreciation/AcceleratedDepreciationPage";
 import { isIntakeAcceptingSubmissions } from "@/lib/intake-readiness";
 import { getAppraisalServiceForPath, getServiceRequestUrl } from "@/lib/appraisal-services";
 import { notFound } from "next/navigation";
@@ -35,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const seo = page.seo;
   const isTotalLoss = uri === "/vehicle-write-off/";
-  const customSeo = isTotalLoss ? TOTAL_LOSS_SEO : uri === "/law-firm-resources/" ? PROFESSIONAL_REFERRAL_SEO : undefined;
+  const customSeo = isTotalLoss ? TOTAL_LOSS_SEO : uri === "/law-firm-resources/" ? PROFESSIONAL_REFERRAL_SEO : uri === "/accelerated-depreciation/" ? { title: "Post-Repair Vehicle Valuation & Diminished Value | Fournier", description: "Understand your vehicle’s value after repairs or undisclosed damage. Independent valuation evidence for resale decisions, negotiations and appropriate disputes." } : undefined;
   const title = customSeo?.title || seo?.title || page.title;
   const description = customSeo?.description || marketingPageDescription(uri, seo?.metaDesc);
   const canonical = publicPageUrl(uri);
@@ -51,9 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       siteName: seo?.opengraphSiteName || "Fournier Auto Group",
       type: (seo?.opengraphType as "website" | "article") || "website",
-      ...(seo?.opengraphImage?.sourceUrl && {
-        images: [{ url: seo.opengraphImage.sourceUrl }],
-      }),
+      ...(uri === "/accelerated-depreciation/" ? { images: [{ url: publicPageUrl("/images/depreciation/highlander-rear-bumper-before-repair-v2.webp"), width: 1600, height: 900, alt: "Highlander rear-corner damage before repairs" }] } : seo?.opengraphImage?.sourceUrl ? { images: [{ url: seo.opengraphImage.sourceUrl }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
@@ -100,6 +100,14 @@ export default async function Page({ params }: Props) {
     </>;
   }
 
+  if (uri === "/faq/") {
+    // Historical ICBC recovery testimonials do not describe current crash coverage.
+    const blocks = (page.blocks || []).filter(block => block.__typename !== "reviews");
+    const split = blocks[0]?.__typename === "hero" ? 1 : 0;
+    return <main><BlockRenderer blocks={blocks.slice(0, split)} /><DepreciationFaq /><BlockRenderer blocks={blocks.slice(split)} /><TotalLossGuideLink /></main>;
+  }
+
+  if (uri === "/accelerated-depreciation/") return <AcceleratedDepreciationPage />;
   const intakeReady = isIntakeAcceptingSubmissions(6);
   const service = getAppraisalServiceForPath(uri);
   const intakeUrl = service ? getServiceRequestUrl(service.key) : "/request-appraisal";

@@ -10,7 +10,8 @@ export const ICBC_GUIDE_SEO = {
 export const MARKETING_CONTENT_UPDATES: Readonly<Record<string, string>> = {
   "/vehicle-write-off": "2026-12-12",
   "/vehicle-appraisal-services": ICBC_GUIDE_UPDATED_AT,
-  "/faq": ICBC_GUIDE_UPDATED_AT,
+  "/faq": "2026-12-14",
+  "/accelerated-depreciation": "2026-12-14",
   "/contact": "2026-12-11",
   "/law-firm-resources": "2026-12-11",
 };
