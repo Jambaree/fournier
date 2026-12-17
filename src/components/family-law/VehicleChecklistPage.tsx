@@ -1,7 +1,45 @@
 import Link from "next/link";
-export default function Checklist(){return <main className="mx-auto max-w-4xl px-5 py-9 text-slate-800"><p className="text-sm font-bold uppercase tracking-widest text-sky-800">For family-law teams · One vehicle per sheet</p><h1 className="mt-4 text-3xl font-bold leading-tight text-slate-950 sm:text-4xl">Vehicle-information checklist</h1><p className="mt-4 max-w-2xl leading-7">Start with what you have. Mark missing or uncertain information; do not guess. Your legal team confirms the valuation date and intended use.</p><a href="/documents/family-law/vehicle-information-checklist.pdf" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center rounded-md bg-slate-900 px-5 py-3 font-bold text-white">Open printable checklist · PDF, 1 page</a><p className="mt-3 text-sm leading-6">Use the PDF for your file notes. Keep completed checklists within your file; request a private link before sending records.</p><div className="mt-7 space-y-5">{[
-["1. Instructions and timing",["Firm or internal file reference and instructing contact.","Required valuation date(s), intended use and the question to answer.","Deadline and arrangements for inspection access.","Joint appointment: instructing contacts, agreed questions, facts and disputed assumptions, communication and fee responsibility."]],
-["2. Vehicle at the relevant date",["Year, make, model, trim and VIN.","Kilometres at the required date; note if estimated or unknown.","Vehicle location, availability, condition, options and modifications."]],
-["3. Supporting records",["Dated exterior, interior and odometer photos; earlier photos for a past-date opinion.","Purchase documents, exact specification and relevant vehicle-history report.","Maintenance records, damage history, repair estimates and final invoices.","Modifications: list, receipts, installation records and photos.","Competing valuations or dealer offers, with dates and assumptions.","Comparable listings saved with price, date, location, trim and kilometres."]],
-["4. Gaps and changes to flag",["Missing records and disputed vehicle details.","Changes since the valuation date: use, repairs, damage or sale.","Keep vehicle value and loan or lease balances separate. Counsel determines how debt, ownership and property division are treated."]]
-].map(([title,items])=><section key={title as string} className="rounded-xl border border-sky-200 bg-white p-5 sm:p-6"><h2 className="text-xl font-bold text-slate-950">{title}</h2><ul className="mt-4 space-y-3">{(items as string[]).map(item=><li key={item} className="flex gap-3 leading-7"><span aria-hidden="true" className="mt-2 block h-4 w-4 shrink-0 rounded-sm border border-slate-400"/><span>{item}</span></li>)}</ul></section>)}</div><aside className="mt-6 rounded-xl bg-sky-50 p-5 leading-7"><strong>Provide relevant records privately.</strong><p className="mt-2">Request a private upload link before sending client documents. Remove unrelated personal information. No banking documents are needed for an initial valuation enquiry.</p><p className="mt-2">A completed checklist does not retain our services. Scope, fee and timing are agreed separately.</p></aside><Link href="/law-firm-resources/family-law-vehicle-valuations#file-discussion" className="mt-5 inline-flex min-h-12 items-center font-bold text-sky-800 underline">Discuss a vehicle question with Rob</Link><br/><Link href="/law-firm-resources/family-law-vehicle-valuations" className="inline-flex min-h-12 items-center text-sky-800 underline">Back to family-law resources</Link></main>}
+
+const groups = [
+  { title: "1. Start here", note: "Enough to begin a conversation.", items: [
+    "Your name and best contact details",
+    "Vehicle year, make and model",
+    "What you need valued and any deadline",
+  ] },
+  { title: "2. Add what you know", note: "“Not sure” is a useful answer.", items: [
+    "VIN and kilometres",
+    "Vehicle location and inspection access",
+    "Valuation date — ask counsel if unsure",
+    "Condition, accident history or modifications",
+  ] },
+  { title: "3. Gather what you have", note: "You do not need every document to ask for a quote.", items: [
+    "Vehicle photos, including the odometer",
+    "Purchase and vehicle-history records",
+    "Repair, maintenance or modification records",
+    "Other valuations, offers or comparable listings",
+  ] },
+];
+
+export default function Checklist() {
+  return <main className="mx-auto max-w-2xl px-5 py-9 text-slate-800">
+    <p className="text-sm font-bold uppercase tracking-widest text-sky-800">Family-law vehicle appraisals</p>
+    <h1 className="mt-4 text-3xl font-bold leading-tight text-slate-950 sm:text-4xl">Vehicle checklist</h1>
+    <p className="mt-4 text-lg leading-8">Start with what you have. One vehicle at a time.</p>
+    <p className="mt-2 leading-7">Tick what is ready. Leave gaps or write “not sure”. We can help with the next step.</p>
+    <a href="/documents/family-law/vehicle-information-checklist.pdf" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-12 items-center rounded-md bg-slate-900 px-5 py-3 font-bold text-white">Open one-page PDF</a>
+    <p className="mt-3 text-sm leading-6">This is a preparation guide. Nothing is submitted from this page.</p>
+    <div className="mt-7 space-y-6">{groups.map(group => <section key={group.title} className="rounded-xl border border-sky-200 bg-white p-5 sm:p-6">
+      <h2 className="text-xl font-bold text-slate-950">{group.title}</h2>
+      <p className="mt-2 leading-7 text-slate-600">{group.note}</p>
+      <ul className="mt-4 space-y-2">{group.items.map(item => <li key={item}><label className="flex min-h-12 cursor-pointer items-start gap-3 py-2 leading-7"><input type="checkbox" className="mt-1.5 h-5 w-5 shrink-0 accent-sky-800"/><span>{item}</span></label></li>)}</ul>
+    </section>)}</div>
+    <section className="mt-6 rounded-xl bg-sky-50 p-5 leading-7">
+      <h2 className="text-xl font-bold text-slate-950">Before work begins</h2>
+      <p className="mt-3">For a joint appraisal, counsel confirms instructions from both sides. We agree scope, fee and timing first.</p>
+      <p className="mt-3"><strong>Keep client records private.</strong> Ask for a private upload link. No banking documents are needed for a quote.</p>
+    </section>
+    <Link href="/law-firm-resources/family-law-vehicle-valuations#file-discussion" className="mt-6 inline-flex min-h-12 items-center rounded-md bg-slate-900 px-5 py-3 font-bold text-white">Ask Rob for a quote</Link>
+    <p className="mt-3 text-sm leading-6">Missing something? You can still ask.</p>
+    <Link href="/law-firm-resources/family-law-vehicle-valuations" className="mt-3 inline-flex min-h-12 items-center text-sky-800 underline">Back to family-law resources</Link>
+  </main>;
+}
