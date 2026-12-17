@@ -14,6 +14,9 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   title: "Fournier Auto Group",
   description: "Independent Vehicle Examiners",
+  other: {
+    "business-profile-verification": "9csaPe9jGNs27mQ6oPetPMl-Q2GccNeODWRPyuFbCPg",
+  },
 };
 
 export default function RootLayout({
