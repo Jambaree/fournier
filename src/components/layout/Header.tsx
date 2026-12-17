@@ -14,7 +14,8 @@ const NAV_ITEMS = [
     title: "RESOURCES",
     url: "/law-firm-resources/",
     children: [
-      { title: "LAW FIRM RESOURCES", url: "/law-firm-resources/" },
+      { title: "LAWYER RESOURCES TOOLBOX", url: "/law-firm-resources/" },
+      { title: "FAMILY-LAW JOINT APPRAISALS", url: "/law-firm-resources/family-law-vehicle-valuations" },
       { title: "ACCELERATED DEPRECIATION PRECEDENT JUDGEMENTS", url: "/accelerated-depreciation-precedent-judgements/" },
     ],
   },

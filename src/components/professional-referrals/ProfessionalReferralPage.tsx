@@ -4,6 +4,7 @@ import { PROFESSIONAL_BOOKING_URL, PROFESSIONAL_CHECKLIST_PATH } from "@/lib/pro
 const button = "inline-flex min-h-12 items-center justify-center rounded-md px-5 py-3 text-base font-bold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-700";
 const link = "font-semibold text-sky-800 underline underline-offset-4";
 const situations = [
+  { title: "Family-law vehicle appraisals under joint retainer", text: "One independent appraisal can give both sides common evidence, potentially reducing duplicated fees and legal work. Resources for paralegals and counsel, plus a quote request for one or several vehicles.", href: "/law-firm-resources/family-law-vehicle-valuations", label: "Family-law resources and appraisal quotes" },
   { title: "ICBC total-loss valuations", text: "An independent review of the offer, vehicle details and market evidence. Discuss whether a file review, written opinion with comparables or formal appraisal report fits the assignment.", href: "/vehicle-write-off", label: "Total-loss review options" },
   { title: "Difficult or unresolved files", text: "A fresh look when a valuation question remains unresolved or another appraiser needs support. Start with the question to be answered, the records available and the intended use of the opinion.", href: "#refer-a-file", label: "Discuss a valuation question" },
   { title: "Diminished value after repairs", text: "An assessment of loss in market value after repairs. This is a different assignment from valuing a written-off vehicle; the purpose and available evidence determine the scope.", href: "/accelerated-depreciation", label: "Diminished-value appraisals" },
@@ -46,7 +47,7 @@ export default function ProfessionalReferralPage() {
     </nav>
     <section id="when-to-refer" className="mx-auto max-w-6xl scroll-mt-8 px-6 py-10 sm:py-14" aria-labelledby="referral-situations">
       <h2 id="referral-situations" className="text-3xl font-bold text-slate-950">When an independent appraisal can help</h2>
-      <div className="mt-8 grid gap-7 md:grid-cols-3">{situations.map(item => <article key={item.title} className="border-t-2 border-sky-600 pt-5">
+      <div className="mt-8 grid gap-7 md:grid-cols-2">{situations.map(item => <article key={item.title} className="border-t-2 border-sky-600 pt-5">
         <h3 className="text-xl font-bold text-slate-950">{item.title}</h3><p className="mt-3 leading-7 text-slate-600">{item.text}</p><Link className={`${link} mt-3 inline-flex min-h-11 items-center`} href={item.href}>{item.label}</Link>
       </article>)}</div>
     </section>
@@ -74,8 +75,8 @@ export default function ProfessionalReferralPage() {
       </div>
     </section>
     <section className="mx-auto max-w-6xl px-6 py-12" aria-labelledby="supporting-resources">
-      <h2 id="supporting-resources" className="text-2xl font-bold text-slate-950">Supporting preparation resources</h2>
-      <ul className="mt-5 space-y-3 leading-7">
+      <h2 id="supporting-resources" className="text-2xl font-bold text-slate-950">Lawyer resources toolbox</h2>
+      <ul className="mt-5 space-y-3 leading-7"><li><Link className={`${link} inline-flex min-h-11 items-center`} href="/law-firm-resources/family-law-vehicle-valuations">Family-law appraisals under joint retainer</Link></li><li><Link className={`${link} inline-flex min-h-11 items-center`} href="/law-firm-resources/family-law-vehicle-valuations/checklist">Family-law vehicle-information checklist</Link></li>
         <li><Link className={`${link} inline-flex min-h-11 items-center`} href="/law-firm-resources/preparing-for-a-preliminary-vehicle-appraisal">Preparing for a preliminary vehicle appraisal</Link></li>
         <li><Link className={`${link} inline-flex min-h-11 items-center`} href="/law-firm-resources/preparing-a-preliminary-accelerated-depreciation-report">Preliminary accelerated-depreciation reports</Link></li>
         <li><Link className={`${link} inline-flex min-h-11 items-center`} href="/law-firm-resources/full-accelerated-depreciation-reports">Full accelerated-depreciation reports</Link></li>
